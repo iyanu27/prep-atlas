@@ -1,7 +1,7 @@
 window.DEVOPS = window.DEVOPS || [];
 window.DEVOPS.push({
   id: "m6",
-  order: 6,
+  order: 9,
   title: "Career and craft",
   blurb: "Turn technical skill into offers: control cloud spend like an owner, walk into every interview format with a plan, and build portfolio projects that prove you can do the job.",
   lessons: [

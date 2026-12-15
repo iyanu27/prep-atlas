@@ -23,6 +23,8 @@ window.DEVOPS_VIDEOS = {
     m4: [{ y: "X48VuDVv0do", t: "Kubernetes Tutorial for Beginners (full course)", c: "TechWorld with Nana", w: "The most-watched Kubernetes course on YouTube. It walks through every core object with a running demo." },
          { y: "2T86xAtR6Fo", t: "Complete Kubernetes Course: From Beginner to Pro", c: "DevOps Directive", w: "A newer, more hands-on course that goes further into production topics: Helm, operators, multi-environment deploys." }],
     m5: [{ y: "tEylFyxbDLE", t: "SLIs, SLOs, SLAs, oh my!", c: "Google Cloud Tech", w: "Short and precise. The clearest explanation of SLOs from the people who coined the practice." }],
+    m7: [{ y: "40gKzHQWgP0", t: "Envoy Proxy Crash Course: Architecture, L7 and L4 Proxying, HTTP/2, TLS", c: "Hussein Nasser", w: "A long, careful walkthrough of how Envoy actually handles connections. It ties together the whole module." }],
+    m8: [{ y: "20ZYhXpwJtY", t: "Building an Internal Developer Platform with Backstage, Crossplane, ArgoCD and vCluster", c: "Platform Engineering", w: "Shows how the pieces from this module fit into one platform." }],
     m6: [{ y: "6weN90XdDvU", t: "DevOps Project with Resume and Interview Preparation", c: "Abhishek Veeramalla", w: "An end-to-end project plus how to put it on your CV and talk about it in interviews." }]
   },
   lessons: {
@@ -121,6 +123,45 @@ window.DEVOPS_VIDEOS = {
     "devops-interview-playbook": [
       { y: "W76h5tpwoW0", t: "DevOps Interview Guide 2026: Most Asked Questions and Answers", c: "Savinder Puri", w: "Practise against the questions while the video is paused, then compare answers." },
       { y: "CzGiZkXPRH4", t: "DevOps Engineer Interview Questions and Answers 2026: Real-Time Scenarios", c: "Hi-Tech Institution", w: "Scenario-style questions similar to the troubleshooting round." }
+    ],
+    "envoy-proxy": [
+      { y: "R7Y1hFbnhlk", t: "What is Envoy Proxy?", c: "solo.io", w: "A short intro to what Envoy is and why it became the data plane for meshes and gateways." },
+      { y: "KsO4pw4tEGA", t: "Envoy Series: Architecture Overview and Fundamentals, Part 1", c: "solo.io", w: "Listeners, filter chains, routes and clusters, the same model as the lesson, explained with diagrams." },
+      { y: "D0cuv1AEftE", t: "Load Balancing and HTTP Routing with Envoy Proxy", c: "Nic Jackson", w: "Hands-on: writes an Envoy config for load balancing and path routing, close to the lab." }
+    ],
+    "service-mesh": [
+      { y: "16fgzklcF7Y", t: "Istio and Service Mesh: Simply Explained in 15 Minutes", c: "TechWorld with Nana", w: "The clearest short explanation of why a mesh exists and how Istio's control and data planes work." },
+      { y: "RIAe1EazB5M", t: "Everything You Need to Know About Service Mesh Explained (Demo)", c: "Cloud Champ", w: "Installs Istio and deploys the Bookinfo demo app with traffic management and mTLS." }
+    ],
+    "ebpf-cilium": [
+      { y: "TJgxjVTZtfw", t: "Tutorial: Getting Started with eBPF (Liz Rice)", c: "The Linux Foundation", w: "Liz Rice writes eBPF programs live and explains maps, hooks and the verifier." },
+      { y: "O-J6fhi9L1w", t: "What is the Cilium Project?", c: "Dev Interrupted", w: "How Cilium uses eBPF for Kubernetes networking, security and observability." },
+      { y: "97cnqxWkUEQ", t: "Unleashing the Kernel with eBPF", c: "InfoQ", w: "A conference talk with demos on what eBPF makes possible, and why it is changing networking and security tools." }
+    ],
+    "gateway-api-traffic": [
+      { y: "yWD_FGMJOCw", t: "What is Gateway API for Kubernetes? Find Out in Ten Minutes", c: "Cloud Native Skunkworks", w: "A quick tour of GatewayClass, Gateway and HTTPRoute and why they replace Ingress." },
+      { y: "xaZ87iSvMAI", t: "Gateway API Explained: The Future of Kubernetes Networking", c: "KodeKloud", w: "Covers the role-based model and routing features with examples." },
+      { y: "hqkPbW9RfD8", t: "The Kubernetes Gateway API: Concepts", c: "Google Open Source", w: "One of the API's maintainers explains the design decisions behind it." }
+    ],
+    "gitops-at-scale": [
+      { y: "5u45lXmhgxA", t: "Full GitOps Tutorial: Getting Started with Flux CD", c: "Anais Urlichs", w: "Flux from scratch: sources, Kustomizations and HelmReleases. Compare it with what you know from Argo CD." },
+      { y: "84Ky0aPbHvY", t: "Argo Rollouts: Canary Deployments Made Easy in Kubernetes", c: "DevOps & AI Toolkit", w: "Progressive delivery with automated canaries, explained by Viktor Farcic." },
+      { y: "35Qimb_AZ8U", t: "GitOps with Argo CD and an Argo Rollouts Canary Release", c: "Geert Baeke", w: "Combines Argo CD and Rollouts the way you would in production." }
+    ],
+    "k8s-operators": [
+      { y: "odP153inZUo", t: "Build Your Own Kubernetes Operators with Go and Kubebuilder: Full Course", c: "freeCodeCamp.org", w: "The full course. Build an operator end to end in Go." },
+      { y: "_XUJ1HoinWA", t: "Everything You Need to Know About Kubebuilder", c: "Cloud Native Skunkworks", w: "Project layout, API scaffolding, code generation and validation in one go." },
+      { y: "LLVoyXjYlYM", t: "Writing a Kubernetes Operator from Scratch Using Kubebuilder", c: "Civo", w: "A shorter live build if the full course is too long." }
+    ],
+    "internal-developer-platform": [
+      { y: "_i57ezA9YH8", t: "Platform Engineering Is Not Just Backstage", c: "Platform Engineering", w: "Watch this first. It explains why a portal alone isn't a platform." },
+      { y: "UyvZLDNKN8k", t: "Backstage Explained for Beginners", c: "IMESH", w: "Software catalog, plugins, TechDocs and the scaffolder explained." },
+      { y: "ng1aS7uSZJ8", t: "Crossplane for Platform Engineers", c: "KCDCzechSlovak", w: "How Crossplane compositions give developers self-service infrastructure through Kubernetes APIs." }
+    ],
+    "gpu-ml-infra": [
+      { y: "kH63PGZsDY4", t: "Serving AI Models at Scale with vLLM", c: "Google Cloud Tech", w: "Why vLLM is fast, and what serving LLMs at scale needs from the platform." },
+      { y: "dPm1h_3dGls", t: "KServe Explained: Deploying LLMs with Kubernetes and vLLM", c: "arconsis", w: "Model serving on Kubernetes with KServe and vLLM, including GPU resource management." },
+      { y: "EyXzfnAxCdA", t: "End-to-End Production-Grade LLM Serving with vLLM on Azure AKS", c: "Sunny Savita", w: "A full build with Terraform and the NVIDIA GPU Operator, if you have cloud GPU credits." }
     ],
     "portfolio-projects": [
       { y: "6weN90XdDvU", t: "DevOps Project with Resume and Interview Preparation", c: "Abhishek Veeramalla", w: "Shows how a single project becomes CV bullet points and interview stories." },

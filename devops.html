@@ -180,7 +180,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;
 <script src="devops/m4.js"></script>
 <script src="devops/m5.js"></script>
 <script src="devops/m6.js"></script>
+<script src="devops/m7.js"></script>
+<script src="devops/m8.js"></script>
 <script src="devops/problems.js"></script>
+<script src="devops/problems-m7.js"></script>
+<script src="devops/problems-m8.js"></script>
+<script src="devops/k8s-interview.js"></script>
 <script src="devops/videos.js"></script>
 <script src="devops/projects.js"></script>
 <script>
@@ -194,12 +199,13 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='obje
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const tick=()=>{try{const m=JSON.parse(localStorage.getItem(MAIN)||'{}')||{};m.days=m.days||{};const t=ymd(new Date());m.days[t]=(m.days[t]||0)+1;localStorage.setItem(MAIN,JSON.stringify(m))}catch(e){}};
 
-const SHORT={m1:'Foundations',m2:'Build & ship',m3:'Cloud & IaC',m4:'Kubernetes',m5:'Operate',m6:'Career'};
+const SHORT={m1:'Foundations',m2:'Build & ship',m3:'Cloud & IaC',m4:'Kubernetes',m5:'Operate',m6:'Career',m7:'Traffic & mesh',m8:'Platform eng.'};
 const M=(window.DEVOPS||[]).slice().sort((a,b)=>a.order-b.order);
 const L=[];M.forEach((m,mi)=>m.lessons.forEach(l=>L.push(Object.assign(l,{mod:m,mi}))));
 const P=window.DEVOPS_PROBLEMS||[];
 const VD=window.DEVOPS_VIDEOS||{modules:{},lessons:{}},PJ=window.DEVOPS_PROJECTS||[];
-S.watched=S.watched||{};S.proj=S.proj||{};S.chk=S.chk||{};
+S.watched=S.watched||{};S.proj=S.proj||{};S.chk=S.chk||{};S.k8s=S.k8s||{};S.kf=S.kf||{};
+const KQ=window.DEVOPS_K8S_QA||[];const KCATS=[...new Set(KQ.map(q=>q.cat))];
 const vid=v=>`<div class="vrow"><a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.y)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><span><b>${esc(v.t)}</b><small>${esc(v.c)} · YouTube</small><span class="w">${esc(v.w)}</span></span></a><button class="wbtn" data-watch="${esc(v.y)}" aria-pressed="${!!S.watched[v.y]}">${S.watched[v.y]?'Watched':'Mark watched'}</button></div>`;
 const ytSearch=q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 const TY={troubleshoot:'Troubleshoot',design:'Design',implement:'Implement'},DN={E:'Easy',M:'Medium',H:'Hard'};
@@ -212,7 +218,7 @@ const notes=id=>`<h2>Your notes</h2><textarea class="notes" data-note="${esc(id)
 const ro=new ResizeObserver(()=>drawRoute());
 function drawRoute(){
   const svg=$('#route');if(!svg)return;const w=svg.clientWidth;if(w<100||!M.length)return;
-  const n=M.length,cols=w>720?n:Math.min(3,n),rows=Math.ceil(n/cols),px=Math.max(56,Math.min(90,w/(cols*2))),gy=104,top=30,h=top+(rows-1)*gy+56;
+  const n=M.length,cols=w>1000?n:Math.min(w>560?4:3,n),rows=Math.ceil(n/cols),px=Math.max(56,Math.min(90,w/(cols*2))),gy=104,top=30,h=top+(rows-1)*gy+56;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
   const span=cols>1?(w-2*px)/(cols-1):0;
   const pts=M.map((m,i)=>{const r=Math.floor(i/cols),c0=i%cols,c=r%2?cols-1-c0:c0;return[cols>1?px+c*span:w/2,top+r*gy+(rows===1?(i%2?14:-6):0)]});
@@ -228,7 +234,7 @@ function home(){
   const next=L.find(l=>!S.done[l.id]);
   return `<div class="band sky"><div class="wrap">
     <h1>DevOps track</h1>
-    <p class="lede">${M.length} modules take you from Linux and networking to Kubernetes in production and incident response. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
+    <p class="lede">${M.length} modules take you from Linux and networking through Kubernetes and incident response to Envoy, service mesh, eBPF, GitOps at scale and platform engineering. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
     <div class="figs"><div><b>${doneN(L)}<span style="font-size:.5em"> / ${L.length}</span></b><span>lessons done</span></div><div><b>${passed}</b><span>quizzes aced</span></div><div><b>${P.filter(p=>S.solved[p.id]).length}<span style="font-size:.5em"> / ${P.length}</span></b><span>problems solved</span></div><div><b>${Math.round(mins/60)}h</b><span>of study</span></div></div>
     <svg id="route" role="img" aria-label="Course route with your progress through each module"></svg>
     <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a><a class="btn ghost" href="#get-hired" data-scroll="get-hired" style="background:var(--bg)">Getting hired</a></p>
@@ -236,6 +242,7 @@ function home(){
   <div class="band"><div class="wrap">${M.map((m,i)=>{const n=doneN(m.lessons);return `<section class="mod" id="mod-${esc(m.id)}"><div class="th"><h2>Module ${i+1} · ${esc(m.title)}</h2><span class="cnt${n===m.lessons.length?' full':''}">${n} of ${m.lessons.length} done</span></div><p class="blurb">${esc(m.blurb)}</p><ol class="ls">${m.lessons.map(l=>{const q=S.quiz[l.id];return `<li><a href="#${esc(l.id)}"><span class="dot${S.done[l.id]?' on':''}"></span><span class="t">${esc(l.title)}</span><small>${q?`Quiz ${q.s}/${q.t} · `:''}${l.mins} min</small></a></li>`}).join('')}</ol>${(VD.modules[m.id]||[]).length?`<div class="mv"><h3>Watch after this module</h3><div class="vids">${VD.modules[m.id].map(vid).join('')}</div></div>`:''}</section>`}).join('')}
     <section class="mod" id="capstones"><div class="th"><h2>Capstone projects</h2><span class="cnt">${PJ.filter(p=>S.proj[p.id]).length} of ${PJ.length} done</span></div><p class="blurb">Five projects to build once you've finished the modules. Each one explains why it matters to employers and how to build it step by step, with a free way to do it and videos to watch alongside.</p><div class="caps">${PJ.map(capCard).join('')}</div></section>
     ${hired()}
+    ${KQ.length?`<div class="cta"><div><h2>Kubernetes interview questions</h2><p class="muted" style="margin:6px 0 0">${KQ.length} questions with model answers: cluster upgrades, etcd backup and restore, scheduling, networking, security, and live troubleshooting scenarios.</p></div><a class="btn" href="#k8s-interview">Open questions</a></div>`:''}
     <div class="cta"><div><h2>Practice problems</h2><p class="muted" style="margin:6px 0 0">${P.length} interview-style problems on troubleshooting, platform design and implementation, each with hints and a full worked solution.</p></div><a class="btn" href="#problems">Open problems</a></div>
   </div></div>`;
 }
@@ -251,7 +258,7 @@ function lesson(l){
       <h2 id="s-vid">Watch next</h2><p>Finished reading? These videos explain the same ideas another way. They open on YouTube.</p><div class="vids">${(VD.lessons[l.id]||[]).map(vid).join('')}</div><p class="more"><a href="${ytSearch(l.title+' tutorial')}" target="_blank" rel="noopener">Search YouTube for more on ${esc(l.title)}</a></p>
       <h2 id="s-cheat">Cheat sheet</h2><div class="scroll"><table><tbody>${l.cheats.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>
       <h2 id="s-lab">Hands-on lab</h2><div class="lab"><p><b>Goal:</b> ${esc(l.lab.goal)}</p><ol>${l.lab.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p><b>Check:</b> ${esc(l.lab.check)}</p></div>
-      <h2 id="s-int">Interview questions</h2>${l.interview.map(x=>`<details class="qa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+      <h2 id="s-int">Interview questions</h2>${l.interview.map(x=>`<details class="qa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}${(l.mod.id==='m4'||l.mod.id==='m7')&&KQ.length?`<p class="more" style="margin-top:12px"><a href="#k8s-interview">Practise more: ${KQ.length} Kubernetes interview questions, including cluster upgrades and troubleshooting</a></p>`:''}
       <h2 id="s-quiz">Quiz</h2><form id="quiz" data-l="${esc(l.id)}">${l.quiz.map((q,qi)=>`<fieldset><legend>${esc(q.q)}</legend>${q.options.map((o,oi)=>`<label class="opt" id="o-${qi}-${oi}"><input type="radio" name="q${qi}" value="${oi}">${esc(o)}</label>`).join('')}<p class="why" id="w-${qi}" hidden>${esc(q.why)}</p></fieldset>`).join('')}<div class="foot" style="margin-top:0;border:0;padding:0"><button class="btn" type="submit">Check answers</button><span class="score" id="score">${S.quiz[l.id]?`Best: ${S.quiz[l.id].s}/${S.quiz[l.id].t}`:''}</span></div></form>
       ${notes(l.id)}
       <div class="foot"><button class="btn${S.done[l.id]?' on':''}" data-done="${esc(l.id)}">${S.done[l.id]?'Completed':'Mark lesson complete'}</button><span style="display:flex;gap:10px;flex-wrap:wrap">${prev?`<a class="btn ghost" href="#${esc(prev.id)}">Previous</a>`:''}${nx?`<a class="btn ghost" href="#${esc(nx.id)}">Next: ${esc(nx.title)}</a>`:`<a class="btn ghost" href="#problems">Practice problems</a>`}</span></div>
@@ -318,6 +325,20 @@ function hired(){
     <div class="mv"><h3>Writing a DevOps CV</h3><div class="vids">${C.cv.map(vid).join('')}</div></div>
     <p class="more"><a href="${ytSearch('how I got my DevOps job resume')}" target="_blank" rel="noopener">Search YouTube for newer stories</a></p></section>`;
 }
+function k8sPage(){
+  const f=S.kf,done=KQ.filter(q=>S.k8s[q.id]).length;
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Kubernetes interview questions</span></div><h1>Kubernetes interview questions</h1><p class="lede">${KQ.length} questions that come up in DevOps, SRE and platform interviews, from cluster upgrades and etcd backups to live troubleshooting. Answer each one out loud first, then open the model answer and compare.</p>
+  <div class="stats">${KCATS.map(c=>{const qs=KQ.filter(q=>q.cat===c);return `<div><b>${qs.filter(q=>S.k8s[q.id]).length}/${qs.length}</b>${esc(c)}</div>`}).join('')}</div>
+  <div class="tools"><input id="kq" type="search" placeholder="Search questions" aria-label="Search questions" value="${esc(f.q||'')}"><select id="kc" aria-label="Category"><option value="">All categories</option>${KCATS.map(c=>`<option${f.c===c?' selected':''}>${esc(c)}</option>`).join('')}</select><select id="kl" aria-label="Level"><option value="">All levels</option>${Object.entries(DN).map(([k,v])=>`<option value="${k}"${f.l===k?' selected':''}>${v}</option>`).join('')}</select><select id="ks" aria-label="Status"><option value="">All</option><option value="todo"${f.s==='todo'?' selected':''}>Not practised</option><option value="done"${f.s==='done'?' selected':''}>Practised</option></select></div>
+  <p style="margin:14px 0 0">${done} of ${KQ.length} practised</p></div></div>
+  <div class="band"><div class="wrap"><article class="doc" style="max-width:900px" id="klist">${KCATS.map(c=>`<section class="kcat" data-cat="${esc(c)}"><h2>${esc(c)}</h2>${KQ.filter(q=>q.cat===c).map(q=>`<details class="qa kq" id="kq-${esc(q.id)}" data-l="${q.level}" data-id="${esc(q.id)}"><summary><span class="pill ${q.level}" style="margin-right:8px">${DN[q.level]}</span>${esc(q.q)}${S.k8s[q.id]?' <span class="pill H">Practised</span>':''}</summary>${q.a.map(x=>`<p style="color:var(--ink)">${esc(x)}</p>`).join('')}${q.steps?`<ol>${q.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${q.code?code(q.code):''}<p><b>Likely follow-ups:</b></p><ul>${q.followups.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><label class="opt" style="padding-left:0"><input type="checkbox" data-k8s="${esc(q.id)}"${S.k8s[q.id]?' checked':''}>I can answer this without notes</label></p></details>`).join('')}</section>`).join('')}<p class="muted" id="knone" hidden>No questions match these filters.</p></article></div></div>`;
+}
+function filterK(){
+  const q=$('#kq').value.trim().toLowerCase(),c=$('#kc').value,l=$('#kl').value,s=$('#ks').value;S.kf={q:$('#kq').value,c,l,s};save();
+  let any=0;$$('#klist .kq').forEach(d=>{const id=d.dataset.id,ok=(!l||d.dataset.l===l)&&(!s||(s==='done')===!!S.k8s[id])&&(!q||d.textContent.toLowerCase().includes(q));d.hidden=!ok;if(ok)any=1});
+  $$('#klist .kcat').forEach(sec=>sec.hidden=(c&&sec.dataset.cat!==c)||!sec.querySelector('.kq:not([hidden])'));
+  $('#knone').hidden=!!$$('#klist .kcat').find(x=>!x.hidden);
+}
 function projects(){
   return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Capstone projects</span></div><h1>Capstone projects</h1><p class="lede">Build these after the six modules. Each one is a portfolio piece that maps to the questions DevOps interviews actually ask, with a free way to build it and videos explaining why and how.</p></div></div>
   <div class="band"><div class="wrap"><div class="caps" style="margin-top:0">${PJ.map(capCard).join('')}</div></div></div>`;
@@ -331,6 +352,8 @@ function route(){
   if(l){$('#view').innerHTML=lesson(l);document.title=l.title+' · DevOps track'}
   else if(p){curP=p;$('#view').innerHTML=problem(p);document.title=p.title+' · DevOps practice'}
   else if(cp){$('#view').innerHTML=project(cp);document.title=cp.title+' · DevOps capstone'}
+  else if(h==='k8s-interview'&&KQ.length){$('#view').innerHTML=k8sPage();filterK();document.title='Kubernetes interview questions'}
+  else if(h.startsWith('kq-')&&KQ.some(q=>'kq-'+q.id===h)){$('#view').innerHTML=k8sPage();filterK();document.title='Kubernetes interview questions';const el=document.getElementById(h);if(el){el.hidden=false;el.closest('.kcat').hidden=false;el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));return}}
   else if(h==='projects'){$('#view').innerHTML=projects();document.title='DevOps capstone projects'}
   else if(h==='problems'){$('#view').innerHTML=problems();filterP();document.title='DevOps practice problems'}
   else if(h.startsWith('mod-')||h==='capstones'||h==='get-hired'){$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track';const el=document.getElementById(h);if(el){requestAnimationFrame(()=>el.scrollIntoView());return}}
@@ -361,12 +384,14 @@ document.addEventListener('submit',e=>{
   $('#score').textContent=`You scored ${s}/${l.quiz.length}`+(s===l.quiz.length?'. Perfect.':'. Answers explained above.');
 });
 document.addEventListener('input',e=>{
+  const kk=e.target.dataset&&e.target.dataset.k8s;if(kk){if(e.target.checked)S.k8s[kk]=ymd(new Date());else delete S.k8s[kk];save();return}
+  if(['kq','kc','kl','ks'].includes(e.target.id)){filterK();return}
   const ck=e.target.dataset&&e.target.dataset.chk;if(ck){if(e.target.checked)S.chk[ck]=1;else delete S.chk[ck];save();return}
   const n=e.target.dataset&&e.target.dataset.note;if(n){const v=e.target.value;if(v.trim())S.notes[n]=v;else delete S.notes[n];save();return}
   if(['fq','ft','fd','fs'].includes(e.target.id))filterP();
 });
 
-const IDX=[...L.map(l=>({h:l.id,l:l.title,sub:'Module '+(l.mi+1)+' · '+(SHORT[l.mod.id]||l.mod.title)})),...P.map(p=>({h:p.id,l:p.title,sub:TY[p.type]+' · '+DN[p.diff]})),...PJ.map((p,i)=>({h:p.id,l:p.title,sub:'Capstone project '+(i+1)})),{h:'get-hired',l:'Getting hired: CV checklist and videos',sub:'Career'}];
+const IDX=[...L.map(l=>({h:l.id,l:l.title,sub:'Module '+(l.mi+1)+' · '+(SHORT[l.mod.id]||l.mod.title)})),...P.map(p=>({h:p.id,l:p.title,sub:TY[p.type]+' · '+DN[p.diff]})),...PJ.map((p,i)=>({h:p.id,l:p.title,sub:'Capstone project '+(i+1)})),{h:'get-hired',l:'Getting hired: CV checklist and videos',sub:'Career'},...(KQ.length?[{h:'k8s-interview',l:'Kubernetes interview questions',sub:KQ.length+' questions'}]:[]),...KQ.map(q=>({h:'kq-'+q.id,l:q.q,sub:'K8s interview · '+q.cat}))];
 const pal=$('#pal'),pq=$('#pq'),pr=$('#pr');let hits=[],sel=0;
 function renderPal(){const q=pq.value.trim().toLowerCase();hits=(q?IDX.filter(x=>(x.l+' '+x.sub).toLowerCase().includes(q)):IDX).slice(0,12);sel=Math.min(sel,Math.max(0,hits.length-1));pr.innerHTML=hits.length?hits.map((x,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><span>${esc(x.l)}</span><small>${esc(x.sub)}</small></li>`).join(''):'<li class="muted">No matches</li>'}
 function openPal(){pal.hidden=false;pq.value='';sel=0;renderPal();pq.focus()}
