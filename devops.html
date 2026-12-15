@@ -144,6 +144,13 @@ legend{font-weight:600;padding:0 6px}
 .facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:20px}
 .facts div{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px}
 .facts b{display:block;font:600 17px Outfit,sans-serif}
+.why{background:color-mix(in srgb,var(--sky) 22%,var(--bg));border-radius:12px;padding:12px 16px;margin:4px 0 14px}
+.why p{margin:0}
+.files{font-size:15px}
+.files a{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.check{background:var(--soft);border-radius:12px;padding:10px 16px;font-size:15px}
+.repo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:16px}
+.repo code{font:14px ui-monospace,Menlo,monospace}
 footer{border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--mute);font-size:15px}
 [hidden]{display:none!important}
@@ -188,6 +195,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;
 <script src="devops/k8s-interview.js"></script>
 <script src="devops/videos.js"></script>
 <script src="devops/projects.js"></script>
+<script src="devops/guides.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -204,6 +212,7 @@ const M=(window.DEVOPS||[]).slice().sort((a,b)=>a.order-b.order);
 const L=[];M.forEach((m,mi)=>m.lessons.forEach(l=>L.push(Object.assign(l,{mod:m,mi}))));
 const P=window.DEVOPS_PROBLEMS||[];
 const VD=window.DEVOPS_VIDEOS||{modules:{},lessons:{}},PJ=window.DEVOPS_PROJECTS||[];
+PJ.forEach(p=>{const g=(window.DEVOPS_GUIDES||{})[p.id];if(g){p.guide=g.steps;p.repo=g.repo}});
 S.watched=S.watched||{};S.proj=S.proj||{};S.chk=S.chk||{};S.k8s=S.k8s||{};S.kf=S.kf||{};
 const KQ=window.DEVOPS_K8S_QA||[];const KCATS=[...new Set(KQ.map(q=>q.cat))];
 const vid=v=>`<div class="vrow"><a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.y)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><span><b>${esc(v.t)}</b><small>${esc(v.c)} · YouTube</small><span class="w">${esc(v.w)}</span></span></a><button class="wbtn" data-watch="${esc(v.y)}" aria-pressed="${!!S.watched[v.y]}">${S.watched[v.y]?'Watched':'Mark watched'}</button></div>`;
@@ -294,13 +303,14 @@ function capCard(p,i){const n=p.done.filter((_,k)=>S.chk[p.id+':'+k]).length;ret
 function project(p){
   const i=PJ.indexOf(p),nx=PJ[i+1],mods=p.modules.map(id=>{const k=M.findIndex(m=>m.id===id);return k<0?'':`<a href="#mod-${esc(id)}">Module ${k+1} · ${esc(SHORT[id]||M[k].title)}</a>`}).filter(Boolean).join(', ');
   return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><a href="#projects">Capstone projects</a></div><h1>${esc(p.title)}</h1><p class="lede">${esc(p.pitch)}</p>
-    <div class="facts"><div><b>Level</b>${esc(p.level)}</div><div><b>Time</b>${esc(p.time)}</div><div><b>Builds on</b>${mods}</div></div></div></div>
+    <div class="facts"><div><b>Level</b>${esc(p.level)}</div><div><b>Time</b>${esc(p.time)}</div><div><b>Builds on</b>${mods}</div></div>
+    ${p.repo?`<div class="repo"><a class="btn" href="${esc(p.repo.url)}" target="_blank" rel="noopener">Get the code on GitHub</a><span>Reference code for every step: <code>${esc(p.repo.folder)}/</code> in <a href="${esc(p.repo.root)}" target="_blank" rel="noopener">devops-capstones</a></span></div>`:''}</div></div>
   <div class="band"><div class="wrap"><article class="doc">
     <div class="jump scroll">${[['p-why','Why'],['p-arch','Architecture'],['p-how','How'],['p-vid','Videos'],['p-done','Done when']].map(([a,b])=>`<button data-jump="${a}">${b}</button>`).join('')}</div>
     <h2 id="p-why" style="margin-top:8px">Why build this</h2><ul>${p.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <h2>Stack</h2><div class="pills">${p.stack.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
     <h2 id="p-arch">Architecture</h2><ul>${p.arch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <h2 id="p-how">How to build it</h2>${p.steps.map((s,k)=>sec({h:'Step '+(k+1)+': '+s.h,p:s.p,list:s.list,code:s.code})).join('')}
+    <h2 id="p-how">How to build it, step by step</h2>${p.guide?`<p>Each step explains why it matters, what to do and how to check it worked. The files named in each step are in the reference repo, so you can compare your work or start from them.</p>`+p.guide.map((s,k)=>gstep(p,s,k)).join(''):p.steps.map((s,k)=>sec({h:'Step '+(k+1)+': '+s.h,p:s.p,list:s.list,code:s.code})).join('')}
     <h2>Doing it for free</h2><div class="lab"><p>${esc(p.free)}</p></div>
     <h2 id="p-vid">Videos: why and how</h2><p>Watch these before or during the build. They open on YouTube.</p><div class="vids">${p.videos.map(vid).join('')}</div><p class="more"><a href="${ytSearch(p.title+' devops project')}" target="_blank" rel="noopener">Search YouTube for more walkthroughs</a></p>
     <h2 id="p-done">Done when</h2><p>Tick these off as you go. They're also the bullet points for your CV.</p><ul class="chk">${p.done.map((x,k)=>`<li><label><input type="checkbox" data-chk="${esc(p.id)}:${k}"${S.chk[p.id+':'+k]?' checked':''}>${esc(x)}</label></li>`).join('')}</ul>
@@ -338,6 +348,13 @@ function filterK(){
   let any=0;$$('#klist .kq').forEach(d=>{const id=d.dataset.id,ok=(!l||d.dataset.l===l)&&(!s||(s==='done')===!!S.k8s[id])&&(!q||d.textContent.toLowerCase().includes(q));d.hidden=!ok;if(ok)any=1});
   $$('#klist .kcat').forEach(sec=>sec.hidden=(c&&sec.dataset.cat!==c)||!sec.querySelector('.kq:not([hidden])'));
   $('#knone').hidden=!!$$('#klist .kcat').find(x=>!x.hidden);
+}
+function repoLink(p,f){
+  const path=f.startsWith('../')?f.replace(/^(\.\.\/)+/,''):p.repo.folder+'/'+f.replace(/^\.\//,'');
+  return `<a href="${esc(p.repo.root)}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener">${esc(f)}</a>`;
+}
+function gstep(p,s,k){
+  return `<h2>Step ${k+1}: ${esc(s.h)}</h2><div class="why"><p><b>Why:</b> ${esc(s.why)}</p></div>${s.how.map(x=>`<p>${esc(x)}</p>`).join('')}${s.code?code(s.code):''}${s.files&&s.files.length&&p.repo?`<p class="files"><b>Files in the repo:</b> ${s.files.map(f=>repoLink(p,f)).join(', ')}</p>`:''}<p class="check"><b>Check:</b> ${esc(s.check)}</p>`;
 }
 function projects(){
   return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Capstone projects</span></div><h1>Capstone projects</h1><p class="lede">Build these after the six modules. Each one is a portfolio piece that maps to the questions DevOps interviews actually ask, with a free way to build it and videos explaining why and how.</p></div></div>
