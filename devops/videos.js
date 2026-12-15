@@ -1,6 +1,21 @@
 // Every video ID below was checked against YouTube's oEmbed endpoint on 2026-12-15.
 // y = YouTube video ID, t = title, c = channel, w = why to watch it after reading.
 window.DEVOPS_VIDEOS = {
+  career: {
+    stories: [
+      { y: "oZtsgY5QZRs", t: "How I Became a DevOps Engineer as a Fresher in 6 Months", c: "Ayaan Khan", w: "A first-person account of going from fresher to a DevOps role: what he learned, in what order, and the free resources he used." },
+      { y: "yJOcdVGsCi4", t: "Fresher to Remote DevOps Engineer: My Career Journey and Lessons Learned", c: "Cloud Champ", w: "How one engineer landed a remote DevOps job as a fresher, including the mistakes worth avoiding." },
+      { y: "ZouSvvcYsBA", t: "Best Resume Format in 2026: I Got My Dream Job", c: "ManishCareerTalks", w: "Walks through the resume that got him interview calls for DevOps and SRE roles, with an ATS-friendly format." }
+    ],
+    cv: [
+      { y: "9hZcweB9NuA", t: "I Reviewed 100 DevOps Resumes and Found 9 Common Mistakes", c: "Abhishek Veeramalla", w: "Start here. Check your CV against each mistake before you send it anywhere." },
+      { y: "F8uJk7c1rOM", t: "90 Percent of DevOps Resumes Are the Same", c: "Abhishek Veeramalla", w: "Why copy-pasted tool lists get ignored, and how to make yours stand out with real project detail." },
+      { y: "kwtdfUIwOeU", t: "How Non-DevOps, Non-IT, Career-Gap and Fresher Candidates Show DevOps Experience on a Resume", c: "Abhishek Veeramalla", w: "A two-hour masterclass. Watch it if you're switching into DevOps or don't have a DevOps job title yet." },
+      { y: "gl6-u5MrRaM", t: "Cloud / DevOps Engineer Resume Making", c: "Sandip Das", w: "Builds a Cloud/DevOps resume section by section." },
+      { y: "X6Kw2_wZr1E", t: "5 Resume Projects for Cloud and DevOps Jobs", c: "Vishakha Sadhwani", w: "Project ideas recruiters respond to. Compare them with the capstones here and pick the ones that match your target roles." },
+      { y: "Vdrmia6IoyE", t: "How to Get a DevOps Job Without Any IT Experience in 2025", c: "DevOps With Mike", w: "A realistic plan for career changers: what to learn, what to build and how to apply." }
+    ]
+  },
   modules: {
     m1: [{ y: "j5Zsa_eOXeY", t: "DevOps Engineering Course for Beginners", c: "freeCodeCamp.org", w: "A long-form tour of the whole DevOps toolchain. Good to watch once you've finished Foundations, so the later modules have a map." }],
     m2: [{ y: "3c-iBn73dDE", t: "Docker Tutorial for Beginners (full course)", c: "TechWorld with Nana", w: "Three hours of Docker from scratch with demos. Watch it if containers still feel abstract after the lessons." }],
@@ -108,7 +123,8 @@ window.DEVOPS_VIDEOS = {
       { y: "CzGiZkXPRH4", t: "DevOps Engineer Interview Questions and Answers 2026: Real-Time Scenarios", c: "Hi-Tech Institution", w: "Scenario-style questions similar to the troubleshooting round." }
     ],
     "portfolio-projects": [
-      { y: "6weN90XdDvU", t: "DevOps Project with Resume and Interview Preparation", c: "Abhishek Veeramalla", w: "Shows how a single project becomes CV bullet points and interview stories." }
+      { y: "6weN90XdDvU", t: "DevOps Project with Resume and Interview Preparation", c: "Abhishek Veeramalla", w: "Shows how a single project becomes CV bullet points and interview stories." },
+      { y: "9hZcweB9NuA", t: "I Reviewed 100 DevOps Resumes and Found 9 Common Mistakes", c: "Abhishek Veeramalla", w: "Check how you describe your projects against these mistakes." }
     ]
   }
 };

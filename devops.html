@@ -231,10 +231,11 @@ function home(){
     <p class="lede">${M.length} modules take you from Linux and networking to Kubernetes in production and incident response. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
     <div class="figs"><div><b>${doneN(L)}<span style="font-size:.5em"> / ${L.length}</span></b><span>lessons done</span></div><div><b>${passed}</b><span>quizzes aced</span></div><div><b>${P.filter(p=>S.solved[p.id]).length}<span style="font-size:.5em"> / ${P.length}</span></b><span>problems solved</span></div><div><b>${Math.round(mins/60)}h</b><span>of study</span></div></div>
     <svg id="route" role="img" aria-label="Course route with your progress through each module"></svg>
-    <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a></p>
+    <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a><a class="btn ghost" href="#get-hired" data-scroll="get-hired" style="background:var(--bg)">Getting hired</a></p>
   </div></div>
   <div class="band"><div class="wrap">${M.map((m,i)=>{const n=doneN(m.lessons);return `<section class="mod" id="mod-${esc(m.id)}"><div class="th"><h2>Module ${i+1} · ${esc(m.title)}</h2><span class="cnt${n===m.lessons.length?' full':''}">${n} of ${m.lessons.length} done</span></div><p class="blurb">${esc(m.blurb)}</p><ol class="ls">${m.lessons.map(l=>{const q=S.quiz[l.id];return `<li><a href="#${esc(l.id)}"><span class="dot${S.done[l.id]?' on':''}"></span><span class="t">${esc(l.title)}</span><small>${q?`Quiz ${q.s}/${q.t} · `:''}${l.mins} min</small></a></li>`}).join('')}</ol>${(VD.modules[m.id]||[]).length?`<div class="mv"><h3>Watch after this module</h3><div class="vids">${VD.modules[m.id].map(vid).join('')}</div></div>`:''}</section>`}).join('')}
     <section class="mod" id="capstones"><div class="th"><h2>Capstone projects</h2><span class="cnt">${PJ.filter(p=>S.proj[p.id]).length} of ${PJ.length} done</span></div><p class="blurb">Five projects to build once you've finished the modules. Each one explains why it matters to employers and how to build it step by step, with a free way to do it and videos to watch alongside.</p><div class="caps">${PJ.map(capCard).join('')}</div></section>
+    ${hired()}
     <div class="cta"><div><h2>Practice problems</h2><p class="muted" style="margin:6px 0 0">${P.length} interview-style problems on troubleshooting, platform design and implementation, each with hints and a full worked solution.</p></div><a class="btn" href="#problems">Open problems</a></div>
   </div></div>`;
 }
@@ -301,6 +302,22 @@ function project(p){
     <div class="foot"><button class="btn${S.proj[p.id]?' on':''}" data-proj="${esc(p.id)}">${S.proj[p.id]?'Project complete':'Mark project complete'}</button><span style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="#projects">All projects</a>${nx?`<a class="btn ghost" href="#${esc(nx.id)}">Next project</a>`:''}</span></div>
   </article></div></div>`;
 }
+const CVTIPS=[
+  'Lead with a two-line summary: the role you want and the two or three things you can already do, for example "Build CI/CD on GitHub Actions and run services on Kubernetes with Terraform-managed AWS."',
+  'Turn each capstone into a project entry: what you built, the stack, and one measured result, such as "cut image size from 1.1 GB to 180 MB" or "restored a namespace in 4 min 20 s against a 15 min RTO."',
+  'Link the GitHub repo for every project, with a README that has a diagram and a "how a change reaches prod" section. Reviewers click these.',
+  'Group skills by area (cloud, IaC, containers, CI/CD, observability, scripting) instead of one long list, and only list tools you can answer questions about.',
+  'Keep it to one page, in plain text an ATS can parse: no tables, columns or skill bars. Save as PDF named FirstName-LastName-DevOps.pdf.',
+  'Match each application to the job ad: reorder skills and project bullets so the tools they ask for come first.'
+];
+function hired(){
+  const C=VD.career||{stories:[],cv:[]};
+  return `<section class="mod" id="get-hired"><div class="th"><h2>Getting hired: your CV</h2></div><p class="blurb">Once the projects are built, turn them into a CV that gets interviews. Start with the checklist, then watch the videos. Some come from people who recently landed DevOps jobs, and some explain how to write the CV itself.</p>
+    <h3 style="margin-top:8px">CV checklist</h3><ul class="chk">${CVTIPS.map((t,k)=>`<li><label><input type="checkbox" data-chk="cv:${k}"${S.chk['cv:'+k]?' checked':''}>${esc(t)}</label></li>`).join('')}</ul>
+    <div class="mv"><h3>How they got the job</h3><div class="vids">${C.stories.map(vid).join('')}</div></div>
+    <div class="mv"><h3>Writing a DevOps CV</h3><div class="vids">${C.cv.map(vid).join('')}</div></div>
+    <p class="more"><a href="${ytSearch('how I got my DevOps job resume')}" target="_blank" rel="noopener">Search YouTube for newer stories</a></p></section>`;
+}
 function projects(){
   return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Capstone projects</span></div><h1>Capstone projects</h1><p class="lede">Build these after the six modules. Each one is a portfolio piece that maps to the questions DevOps interviews actually ask, with a free way to build it and videos explaining why and how.</p></div></div>
   <div class="band"><div class="wrap"><div class="caps" style="margin-top:0">${PJ.map(capCard).join('')}</div></div></div>`;
@@ -316,7 +333,7 @@ function route(){
   else if(cp){$('#view').innerHTML=project(cp);document.title=cp.title+' · DevOps capstone'}
   else if(h==='projects'){$('#view').innerHTML=projects();document.title='DevOps capstone projects'}
   else if(h==='problems'){$('#view').innerHTML=problems();filterP();document.title='DevOps practice problems'}
-  else if(h.startsWith('mod-')||h==='capstones'){$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track';const el=document.getElementById(h);if(el){requestAnimationFrame(()=>el.scrollIntoView());return}}
+  else if(h.startsWith('mod-')||h==='capstones'||h==='get-hired'){$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track';const el=document.getElementById(h);if(el){requestAnimationFrame(()=>el.scrollIntoView());return}}
   else{$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track'}
   window.scrollTo(0,0);
 }
@@ -349,7 +366,7 @@ document.addEventListener('input',e=>{
   if(['fq','ft','fd','fs'].includes(e.target.id))filterP();
 });
 
-const IDX=[...L.map(l=>({h:l.id,l:l.title,sub:'Module '+(l.mi+1)+' · '+(SHORT[l.mod.id]||l.mod.title)})),...P.map(p=>({h:p.id,l:p.title,sub:TY[p.type]+' · '+DN[p.diff]})),...PJ.map((p,i)=>({h:p.id,l:p.title,sub:'Capstone project '+(i+1)}))];
+const IDX=[...L.map(l=>({h:l.id,l:l.title,sub:'Module '+(l.mi+1)+' · '+(SHORT[l.mod.id]||l.mod.title)})),...P.map(p=>({h:p.id,l:p.title,sub:TY[p.type]+' · '+DN[p.diff]})),...PJ.map((p,i)=>({h:p.id,l:p.title,sub:'Capstone project '+(i+1)})),{h:'get-hired',l:'Getting hired: CV checklist and videos',sub:'Career'}];
 const pal=$('#pal'),pq=$('#pq'),pr=$('#pr');let hits=[],sel=0;
 function renderPal(){const q=pq.value.trim().toLowerCase();hits=(q?IDX.filter(x=>(x.l+' '+x.sub).toLowerCase().includes(q)):IDX).slice(0,12);sel=Math.min(sel,Math.max(0,hits.length-1));pr.innerHTML=hits.length?hits.map((x,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><span>${esc(x.l)}</span><small>${esc(x.sub)}</small></li>`).join(''):'<li class="muted">No matches</li>'}
 function openPal(){pal.hidden=false;pq.value='';sel=0;renderPal();pq.focus()}
