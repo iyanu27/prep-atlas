@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prep Atlas</title>
+<meta name="claude:search" content="Prep Atlas is a self-paced handbook for software engineering interviews. You work through data structures and algorithms patterns in learning order, system design fundamentals and classic designs, core CS questions and behavioral stories, ticking off what you've done, flagging items to revise and keeping notes. It looks like a sky-blue roadmap with a winding route of topic stops, similar to a coding interview prep site or study tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--mute:light-dark(#4b5f78,#9db2c8);--sky:light-dark(#4fb3e8,#123a5c);--road:light-dark(#10223a,#d7ebf8);--org:#ff7a1a;--orgInk:light-dark(#b84f05,#ff9a4d);--line:light-dark(#dfe8f0,#1d3550);--soft:light-dark(#f2f8fc,#0f2236);--stop:light-dark(#fff,#0b1726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sky{background:var(--sky)}
+nav{position:sticky;top:0;z-index:5;background:var(--sky);border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:8px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:12px}
+.brand{font:700 22px Outfit,sans-serif;text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:2px;flex:1}
+.links a{flex:none;text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap;font-weight:500;min-height:44px;display:flex;align-items:center}
+.links a[aria-current=page]{background:var(--bg)}
+.sbtn{border:0;background:var(--bg);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.lede{font-size:18px;max-width:62ch;margin:12px 0 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:24px}
+.figs b{display:block;font:700 clamp(30px,4vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:15px}
+#map{display:block;width:100%;margin-top:24px}
+#map a{cursor:pointer}
+#map text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--soft);border-radius:16px;padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.card:hover{outline:2px solid var(--sky)}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--org);border-radius:5px}
+.big{font:700 28px Outfit,sans-serif}
+.two{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps b{font-family:Outfit,sans-serif;font-size:17px}
+.potd{background:var(--sky);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.potd a.go{font:600 26px/1.15 Outfit,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tools input,.tools select{min-height:44px;border-radius:10px;border:0;background:var(--bg);padding:0 12px;font-size:16px}
+.tools input{flex:1 1 220px}
+.topic{padding-top:28px;margin-top:28px;border-top:2px solid var(--line)}
+.topic:first-child{border-top:0;margin-top:0;padding-top:0}
+.th{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cnt{color:var(--mute);font-size:15px;white-space:nowrap}
+.cnt.full{color:var(--orgInk);font-weight:600}
+.when{margin:8px 0 10px;max-width:75ch;color:var(--mute)}
+.when b{color:var(--ink)}
+details.tpl{margin-bottom:8px}
+details.tpl summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.cp{display:flex;justify-content:flex-end}
+.copy{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+pre{background:var(--soft);border-radius:12px;padding:14px 16px;margin:6px 0 0;font:14px/1.5 ui-monospace,Menlo,monospace}
+.list{list-style:none;padding:0;margin:0}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.it.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{background:color-mix(in srgb,var(--org) 25%,transparent)}100%{background:transparent}}
+.ck{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.ck input{appearance:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;margin:0;cursor:pointer;display:grid;place-items:center}
+.ck input:checked{background:var(--org);border-color:var(--org)}
+.ck input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.it:has(input:checked) .nm>a,.it:has(input:checked) .nm summary{color:var(--mute)}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.nm>a{font-weight:500;text-decoration:none}
+.nm>a:hover{text-decoration:underline}
+.nm .ex{flex-basis:100%;margin:0;color:var(--mute);font-size:15px}
+.nm details{flex-basis:100%}
+.nm summary{cursor:pointer;font-weight:500;padding:8px 0}
+.nm details p{margin:0 0 10px;color:var(--mute);font-size:15px;max-width:75ch}
+.d{font-size:13px;padding:2px 8px;border-radius:20px;font-weight:600}
+.d.E{background:var(--soft);color:var(--mute)}
+.d.M{background:color-mix(in srgb,var(--sky) 35%,transparent)}
+.d.H{background:color-mix(in srgb,var(--org) 22%,transparent);color:var(--orgInk)}
+.rv,.nb{border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 10px;min-height:44px;cursor:pointer;font-size:14px;color:var(--mute)}
+.rv[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
+.nb.has{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.nt{grid-column:1/-1;width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:16px;resize:vertical;margin-bottom:6px}
+.fw{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.fw li{background:var(--bg);border-radius:14px;padding:14px}
+.fw b{display:block;font:600 17px Outfit,sans-serif;margin-bottom:4px}
+.fw span{font-size:14px}
+.sub{margin:40px 0 8px}
+.heat{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:3px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 72px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rq{list-style:none;padding:0;margin:8px 0 0}
+.rq li{border-bottom:1px solid var(--line)}
+.rq a{display:block;padding:12px 0;text-decoration:none;font-weight:500}
+.btn{border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.io{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);font-size:16px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.muted{color:var(--mute)}
+#pal{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,#0b1726 55%,transparent);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}
+#pal[hidden]{display:none}
+.pbox{width:min(640px,100%);background:var(--bg);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0006}
+#pq{width:100%;border:0;border-bottom:1px solid var(--line);padding:18px 20px;font-size:18px;background:transparent;outline:none}
+#pr{list-style:none;margin:0;padding:6px;max-height:60vh;overflow:auto}
+#pr li{padding:10px 14px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+#pr li[aria-selected=true]{background:var(--soft);outline:2px solid var(--sky)}
+#pr small{color:var(--mute);font-size:13px;white-space:nowrap}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--mute);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:640px){.sbtn kbd{display:none}.steps li{grid-template-columns:72px minmax(0,1fr)}.prow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 60px}}
+@media(prefers-reduced-motion:reduce){.it.flash{animation:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#home">Prep Atlas</a>
+    <div class="links scroll" id="links">
+      <a href="#dsa">DSA</a><a href="#design">System design</a><a href="#core">Core CS</a><a href="devops.html">DevOps</a><a href="#behavioral">Behavioral</a><a href="#progress">Progress</a>
+    </div>
+    <button class="sbtn" id="sbtn" aria-label="Search">Search <kbd>⌘K</kbd></button>
+  </div>
+</nav>
+
+<main>
+<section data-v="home">
+  <div class="band sky">
+    <div class="wrap">
+      <h1>Your interview route</h1>
+      <p class="lede">Work through 17 algorithm patterns in learning order, then system design, core CS and behavioral. Tick items as you go and flag anything to revise. Notes stay in this browser.</p>
+      <div class="figs">
+        <div><b id="fSolved">0</b><span id="fSolvedL">problems solved</span></div>
+        <div><b id="fStreak">0</b><span>day streak</span></div>
+        <div><b id="fRev">0</b><span>to revise</span></div>
+      </div>
+      <svg id="map" role="img" aria-label="Route map of algorithm topics with your progress at each stop"></svg>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>Five tracks</h2>
+      <div class="grid" id="tracks" style="margin-top:16px"></div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div class="wrap two">
+      <div>
+        <h2>Problem of the day</h2>
+        <div class="potd" id="potd" style="margin-top:16px"></div>
+      </div>
+      <div>
+        <h2>An eight-week plan</h2>
+        <ol class="steps" id="plan"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-v="dsa" hidden>
+  <div class="band sky">
+    <div class="wrap">
+      <h1>Data structures & algorithms</h1>
+      <p class="lede">Each pattern says when to reach for it, gives a template you should be able to write from memory, and lists classic problems from easiest to hardest. Links open the problem on LeetCode.</p>
+      <div class="tools">
+        <input id="fq" type="search" placeholder="Filter problems" aria-label="Filter problems">
+        <select id="fd" aria-label="Difficulty"><option value="">All levels</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select>
+        <select id="fs" aria-label="Status"><option value="all">All</option><option value="todo">Not done</option><option value="done">Done</option><option value="rev">Revise</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="band"><div class="wrap" id="dsaList"></div></div>
+</section>
+
+<section data-v="design" hidden>
+  <div class="band sky">
+    <div class="wrap">
+      <h1>System design</h1>
+      <p class="lede">Use the same seven steps in every interview. Learn the building blocks first, then practise the classic designs out loud against a 45-minute timer.</p>
+      <ol class="fw" id="fw"></ol>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="th"><h2>Building blocks</h2><span class="cnt" data-cnt="sf"></span></div>
+      <ul class="list" id="sfList" style="margin-top:12px"></ul>
+      <div class="th sub"><h2>Classic designs</h2><span class="cnt" data-cnt="sd"></span></div>
+      <ul class="list" id="sdList"></ul>
+    </div>
+  </div>
+</section>
+
+<section data-v="core" hidden>
+  <div class="band sky">
+    <div class="wrap">
+      <h1>Core CS</h1>
+      <p class="lede">These are the questions that come up in phone screens and fundamentals rounds. Try to answer each one out loud before you open it, then tick it once you can explain it without notes.</p>
+    </div>
+  </div>
+  <div class="band"><div class="wrap" id="coreList"></div></div>
+</section>
+
+<section data-v="behavioral" hidden>
+  <div class="band sky">
+    <div class="wrap">
+      <h1>Behavioral</h1>
+      <p class="lede">Prepare six to eight real stories and reuse them across questions. Use Note on each question to draft your story in STAR form.</p>
+      <ol class="fw" id="star"></ol>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="th"><h2>Questions to prepare</h2><span class="cnt" data-cnt="b"></span></div>
+      <ul class="list" id="bList" style="margin-top:12px"></ul>
+    </div>
+  </div>
+</section>
+
+<section data-v="progress" hidden>
+  <div class="band sky">
+    <div class="wrap">
+      <h1>Progress</h1>
+      <p class="lede">Everything here is saved in this browser only. To switch devices, copy your data below and import it on the other browser.</p>
+      <h3 style="margin-top:24px">Last 28 days</h3>
+      <div class="heat" id="heat"></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap two">
+      <div>
+        <h2>By track</h2>
+        <div id="pTracks" style="margin-top:12px"></div>
+        <h2 class="sub">DSA by difficulty</h2>
+        <div id="pDiff"></div>
+      </div>
+      <div>
+        <h2>Revise queue</h2>
+        <ul class="rq" id="rq"></ul>
+        <h2 class="sub">Back up or move</h2>
+        <div class="row"><button class="btn" id="exp">Copy my data</button><span class="muted" id="expMsg"></span></div>
+        <textarea class="io" id="imp" placeholder="Paste data copied from another browser" aria-label="Paste data to import"></textarea>
+        <div class="row"><button class="btn ghost" id="impB">Import</button><button class="btn ghost" id="rst">Reset all progress</button><span class="muted" id="impMsg"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>Prep Atlas · a self-paced interview handbook</span>
+    <span>Progress is stored locally in your browser. Problem links open leetcode.com.</span>
+  </div>
+</footer>
+
+<div id="pal" hidden>
+  <div class="pbox" role="dialog" aria-label="Search">
+    <input id="pq" placeholder="Search problems, topics, designs, questions" autocomplete="off" aria-label="Search">
+    <ul id="pr" role="listbox"></ul>
+  </div>
+</div>
+
+<script>
+{
+const T=[
+{id:'arrays',n:'Arrays & hashing',s:'Arrays',when:'You need counts, lookups or "have I seen this before?" in one pass. Trade memory for time with a hash map or set.',tpl:'seen = {}\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        return [seen[target - x], i]\n    seen[x] = i',p:[['Two Sum','two-sum','E'],['Contains Duplicate','contains-duplicate','E'],['Valid Anagram','valid-anagram','E'],['Group Anagrams','group-anagrams','M'],['Top K Frequent Elements','top-k-frequent-elements','M'],['Product of Array Except Self','product-of-array-except-self','M'],['Longest Consecutive Sequence','longest-consecutive-sequence','M']]},
+{id:'twoptr',n:'Two pointers',s:'Two pointers',when:'The input is sorted, or you are comparing pairs from both ends. Move the pointer that can only improve the answer.',tpl:'l, r = 0, len(a) - 1\nwhile l < r:\n    s = a[l] + a[r]\n    if s == target: return [l, r]\n    if s < target: l += 1\n    else: r -= 1',p:[['Valid Palindrome','valid-palindrome','E'],['Two Sum II','two-sum-ii-input-array-is-sorted','M'],['3Sum','3sum','M'],['Container With Most Water','container-with-most-water','M'],['Trapping Rain Water','trapping-rain-water','H']]},
+{id:'window',n:'Sliding window',s:'Sliding window',when:'Longest or shortest contiguous subarray or substring that satisfies a condition. Grow on the right, shrink on the left while the window is invalid.',tpl:'l = 0\nfor r, x in enumerate(s):\n    add(x)\n    while invalid():\n        remove(s[l]); l += 1\n    best = max(best, r - l + 1)',p:[['Best Time to Buy and Sell Stock','best-time-to-buy-and-sell-stock','E'],['Longest Substring Without Repeating Characters','longest-substring-without-repeating-characters','M'],['Longest Repeating Character Replacement','longest-repeating-character-replacement','M'],['Permutation in String','permutation-in-string','M'],['Minimum Window Substring','minimum-window-substring','H'],['Sliding Window Maximum','sliding-window-maximum','H']]},
+{id:'stack',n:'Stack',s:'Stack',when:'Matching pairs, undoing the most recent thing, or "next greater element". A monotonic stack finds the next greater or smaller element in O(n).',tpl:'st = []  # indices, values decreasing\nfor i, x in enumerate(a):\n    while st and a[st[-1]] < x:\n        j = st.pop()\n        ans[j] = i - j\n    st.append(i)',p:[['Valid Parentheses','valid-parentheses','E'],['Min Stack','min-stack','M'],['Evaluate Reverse Polish Notation','evaluate-reverse-polish-notation','M'],['Daily Temperatures','daily-temperatures','M'],['Car Fleet','car-fleet','M'],['Largest Rectangle in Histogram','largest-rectangle-in-histogram','H']]},
+{id:'bsearch',n:'Binary search',s:'Binary search',when:'A sorted input, or a yes/no question whose answer flips once as a value grows ("can we finish at speed k?"). Search on the answer itself.',tpl:'lo, hi = low, high\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if ok(mid): hi = mid\n    else: lo = mid + 1\nreturn lo  # first value where ok() is true',p:[['Binary Search','binary-search','E'],['Search a 2D Matrix','search-a-2d-matrix','M'],['Koko Eating Bananas','koko-eating-bananas','M'],['Find Minimum in Rotated Sorted Array','find-minimum-in-rotated-sorted-array','M'],['Search in Rotated Sorted Array','search-in-rotated-sorted-array','M'],['Time Based Key-Value Store','time-based-key-value-store','M'],['Median of Two Sorted Arrays','median-of-two-sorted-arrays','H']]},
+{id:'linked',n:'Linked list',s:'Linked list',when:'Pointer rewiring. Use a dummy head to avoid edge cases, and fast and slow pointers to find the middle or a cycle.',tpl:'slow = fast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\n    if slow is fast: return True  # cycle',p:[['Reverse Linked List','reverse-linked-list','E'],['Merge Two Sorted Lists','merge-two-sorted-lists','E'],['Linked List Cycle','linked-list-cycle','E'],['Reorder List','reorder-list','M'],['Remove Nth Node From End of List','remove-nth-node-from-end-of-list','M'],['LRU Cache','lru-cache','M'],['Merge k Sorted Lists','merge-k-sorted-lists','H']]},
+{id:'trees',n:'Trees',s:'Trees',when:'Recursive structure. Decide what each call returns to its parent; use BFS with a queue for anything level by level.',tpl:'def dfs(node):\n    if not node: return 0\n    l, r = dfs(node.left), dfs(node.right)\n    best[0] = max(best[0], l + r)  # use both sides\n    return 1 + max(l, r)           # return one side',p:[['Invert Binary Tree','invert-binary-tree','E'],['Maximum Depth of Binary Tree','maximum-depth-of-binary-tree','E'],['Same Tree','same-tree','E'],['Binary Tree Level Order Traversal','binary-tree-level-order-traversal','M'],['Validate Binary Search Tree','validate-binary-search-tree','M'],['Kth Smallest Element in a BST','kth-smallest-element-in-a-bst','M'],['Lowest Common Ancestor of a BST','lowest-common-ancestor-of-a-binary-search-tree','M'],['Binary Tree Maximum Path Sum','binary-tree-maximum-path-sum','H'],['Serialize and Deserialize Binary Tree','serialize-and-deserialize-binary-tree','H']]},
+{id:'tries',n:'Tries',s:'Tries',when:'Many words share prefixes: autocomplete, prefix search, or searching a grid for a whole dictionary at once.',tpl:'class Node:\n    def __init__(self):\n        self.kids, self.end = {}, False\n\ndef insert(root, w):\n    n = root\n    for c in w: n = n.kids.setdefault(c, Node())\n    n.end = True',p:[['Implement Trie (Prefix Tree)','implement-trie-prefix-tree','M'],['Design Add and Search Words Data Structure','design-add-and-search-words-data-structure','M'],['Word Search II','word-search-ii','H']]},
+{id:'heap',n:'Heap / priority queue',s:'Heaps',when:'"Top k", "k closest", a running median, or always processing the smallest or largest next. Keep a heap of size k.',tpl:'import heapq\nh = []\nfor x in nums:\n    heapq.heappush(h, x)\n    if len(h) > k: heapq.heappop(h)\nreturn h[0]  # kth largest',p:[['Kth Largest Element in a Stream','kth-largest-element-in-a-stream','E'],['Last Stone Weight','last-stone-weight','E'],['K Closest Points to Origin','k-closest-points-to-origin','M'],['Task Scheduler','task-scheduler','M'],['Find Median from Data Stream','find-median-from-data-stream','H']]},
+{id:'backtrack',n:'Backtracking',s:'Backtracking',when:'Generate all subsets, permutations or placements. Choose, recurse, un-choose, and prune early.',tpl:'def bt(i, path):\n    if i == len(nums):\n        res.append(path[:]); return\n    path.append(nums[i]); bt(i + 1, path)\n    path.pop();           bt(i + 1, path)',p:[['Subsets','subsets','M'],['Combination Sum','combination-sum','M'],['Permutations','permutations','M'],['Word Search','word-search','M'],['Palindrome Partitioning','palindrome-partitioning','M'],['N-Queens','n-queens','H']]},
+{id:'graphs',n:'Graphs',s:'Graphs',when:'Grids, dependencies, connectivity. BFS for shortest path in unweighted graphs, DFS for components, topological sort for ordering.',tpl:'from collections import deque\nq, seen = deque([start]), {start}\nwhile q:\n    u = q.popleft()\n    for v in adj[u]:\n        if v not in seen:\n            seen.add(v); q.append(v)',p:[['Number of Islands','number-of-islands','M'],['Clone Graph','clone-graph','M'],['Rotting Oranges','rotting-oranges','M'],['Pacific Atlantic Water Flow','pacific-atlantic-water-flow','M'],['Course Schedule','course-schedule','M'],['Redundant Connection','redundant-connection','M'],['Word Ladder','word-ladder','H']]},
+{id:'advgraphs',n:'Advanced graphs',s:'Adv. graphs',when:'Weighted shortest paths (Dijkstra), minimum spanning trees (Prim or Kruskal), or limited-step paths (Bellman-Ford).',tpl:'import heapq\ndist = {src: 0}; h = [(0, src)]\nwhile h:\n    d, u = heapq.heappop(h)\n    if d > dist.get(u, inf): continue\n    for v, w in adj[u]:\n        if d + w < dist.get(v, inf):\n            dist[v] = d + w; heapq.heappush(h, (d + w, v))',p:[['Network Delay Time','network-delay-time','M'],['Min Cost to Connect All Points','min-cost-to-connect-all-points','M'],['Cheapest Flights Within K Stops','cheapest-flights-within-k-stops','M'],['Swim in Rising Water','swim-in-rising-water','H']]},
+{id:'dp1',n:'1-D dynamic programming',s:'1-D DP',when:'"How many ways", "minimum cost" or "is it possible" where the answer at i depends on a few earlier answers.',tpl:'prev2, prev1 = 0, 0\nfor x in nums:\n    prev2, prev1 = prev1, max(prev1, prev2 + x)\nreturn prev1  # house robber',p:[['Climbing Stairs','climbing-stairs','E'],['House Robber','house-robber','M'],['House Robber II','house-robber-ii','M'],['Longest Palindromic Substring','longest-palindromic-substring','M'],['Decode Ways','decode-ways','M'],['Coin Change','coin-change','M'],['Longest Increasing Subsequence','longest-increasing-subsequence','M'],['Word Break','word-break','M']]},
+{id:'dp2',n:'2-D dynamic programming',s:'2-D DP',when:'Two sequences or a grid. The state is (i, j); write the recurrence first, then the table.',tpl:'dp = [[0] * (m + 1) for _ in range(n + 1)]\nfor i in range(1, n + 1):\n    for j in range(1, m + 1):\n        if a[i-1] == b[j-1]: dp[i][j] = dp[i-1][j-1] + 1\n        else: dp[i][j] = max(dp[i-1][j], dp[i][j-1])',p:[['Unique Paths','unique-paths','M'],['Longest Common Subsequence','longest-common-subsequence','M'],['Best Time to Buy and Sell Stock with Cooldown','best-time-to-buy-and-sell-stock-with-cooldown','M'],['Coin Change II','coin-change-ii','M'],['Edit Distance','edit-distance','M'],['Burst Balloons','burst-balloons','H']]},
+{id:'greedy',n:'Greedy',s:'Greedy',when:'A locally best choice never needs undoing. Prove it with an exchange argument, or test it against small cases.',tpl:'best = cur = nums[0]\nfor x in nums[1:]:\n    cur = max(x, cur + x)\n    best = max(best, cur)\nreturn best  # Kadane',p:[['Maximum Subarray','maximum-subarray','M'],['Jump Game','jump-game','M'],['Jump Game II','jump-game-ii','M'],['Gas Station','gas-station','M'],['Hand of Straights','hand-of-straights','M'],['Partition Labels','partition-labels','M']]},
+{id:'intervals',n:'Intervals',s:'Intervals',when:'Ranges that overlap: meetings, bookings, merging. Sort by start, or sweep start and end events.',tpl:'out = []\nfor s, e in sorted(iv):\n    if out and s <= out[-1][1]:\n        out[-1][1] = max(out[-1][1], e)\n    else:\n        out.append([s, e])',p:[['Merge Intervals','merge-intervals','M'],['Insert Interval','insert-interval','M'],['Non-overlapping Intervals','non-overlapping-intervals','M'],['Minimum Interval to Include Each Query','minimum-interval-to-include-each-query','H']]},
+{id:'bits',n:'Bits & math',s:'Bits & math',when:'XOR cancels pairs, x & (x - 1) clears the lowest set bit, and matrix tricks like transpose-then-reverse rotate in place.',tpl:'count = 0\nwhile n:\n    n &= n - 1   # drop lowest set bit\n    count += 1\n\nmissing = 0\nfor i, x in enumerate(nums): missing ^= i ^ x',p:[['Single Number','single-number','E'],['Number of 1 Bits','number-of-1-bits','E'],['Counting Bits','counting-bits','E'],['Missing Number','missing-number','E'],['Rotate Image','rotate-image','M'],['Spiral Matrix','spiral-matrix','M'],['Set Matrix Zeroes','set-matrix-zeroes','M'],['Pow(x, n)','powx-n','M'],['Sum of Two Integers','sum-of-two-integers','M']]}
+];
+const FW=[['Requirements','Functional and non-functional: users, scale, latency, consistency.'],['Estimates','QPS, storage per day, read to write ratio. Orders of magnitude are enough.'],['API','Endpoints or events, with inputs and outputs.'],['Data model','Entities and access patterns, then storage that fits them.'],['High level','Clients, load balancer, services, stores, caches, queues.'],['Deep dive','The hardest one or two parts: sharding, hot keys, failures.'],['Wrap up','Bottlenecks, monitoring, what you would do next.']];
+const SF=[['lb','Load balancing','L4 balancers route connections and L7 balancers route requests. Common strategies are round robin, least connections, and consistent hashing for sticky routing. Health checks remove dead nodes.'],['cache','Caching','The patterns are cache-aside, write-through and write-back. LRU or LFU eviction plus TTLs keep the cache bounded. Invalidation is the hard part, so protect against stampedes with locks or early refresh.'],['cdn','CDN','Edge caches serve static and cacheable content close to users. Pull CDNs fetch on a miss and push CDNs are pre-loaded. Use versioned file names to bust the cache.'],['sqlnosql','SQL vs NoSQL','Choose relational for joins, constraints and transactions. Choose key-value, document or wide-column stores for horizontal scale and flexible schemas. Let the access pattern decide.'],['repl','Replication','Leader-follower gives read scale. Multi-leader and leaderless give write availability. Plan for replication lag, read-your-writes, and failover that loses unreplicated writes.'],['shard','Sharding','Partition by range, hash or a lookup directory. Watch for hot partitions, cross-shard queries and painful resharding. Pick a key that spreads both load and data.'],['chash','Consistent hashing','A hash ring with virtual nodes means adding or removing a node moves only about 1/N of the keys. Caches, Dynamo-style stores and load balancers use it.'],['cap','CAP and PACELC','During a network partition you choose consistency or availability. When there is no partition you still trade latency against consistency.'],['mq','Queues and streams','They decouple producers from consumers and absorb spikes. At-least-once delivery means consumers must be idempotent. Kafka keeps order per partition key, and dead-letter queues catch poison messages.'],['rl','Rate limiting','Algorithms include token bucket, leaky bucket, and fixed or sliding window. Enforce limits at the gateway with an atomic counter in Redis and return 429 with Retry-After.'],['idem','Retries and idempotency','Use idempotency keys on writes, exponential backoff with jitter, and timeouts on every call. Circuit breakers stop cascading failures.'],['consensus','Consensus and coordination','Raft and Paxos agree on state across nodes. Use etcd or ZooKeeper for leader election, locks and config instead of building your own.'],['blob','Object storage','Put large files in object storage and their metadata in a database. Presigned URLs let clients upload and download directly, and lifecycle rules move cold data to cheaper storage.'],['obs','Observability','Use metrics, logs and traces with correlation IDs. Define SLIs and SLOs, and alert on user-facing symptoms rather than causes.']];
+const SD=[['url','URL shortener','Generate base62 IDs from a counter or key service. The workload is read-heavy, so cache hot links. Use 302 instead of 301 if you need click analytics.'],['rate','Rate limiter','Keep a token bucket per key in Redis, updated atomically. Combine local and global limits, and decide whether to fail open or closed when Redis is down.'],['feed','News feed','Fan out on write for most users and on read for accounts with huge followings. Precompute a feed cache per user and rank asynchronously.'],['chat','Chat system','A WebSocket gateway tracks presence. Store messages partitioned by conversation with per-conversation sequence numbers, and send push notifications to offline users.'],['notif','Notification system','Use a queue per channel (push, SMS, email), templates and user preferences. Deduplicate, retry with backoff, and fail over between providers.'],['typeahead','Typeahead','Precompute the top-k suggestions per prefix offline in a trie or prefix table. Serve them from a cache near the user and refresh them in batches.'],['crawler','Web crawler','A URL frontier enforces politeness per host. Deduplicate URLs and content hashes, respect robots.txt, and spread work across stateless workers.'],['video','Video streaming','After upload, transcode into several bitrates and short segments. Use adaptive bitrate with HLS or DASH and serve from a CDN.'],['ride','Ride sharing','Driver locations go into a geospatial index (geohash or quadtree) every few seconds. A matching service assigns drivers, and each trip follows a state machine.'],['kv','Distributed key-value store','Use consistent hashing with replication factor N and quorum reads and writes (R + W > N). Vector clocks or last-write-wins resolve conflicts, and Merkle trees drive anti-entropy.'],['pay','Payment system','Put an idempotency key on every request and keep a double-entry ledger. Use the outbox pattern for reliable events and reconcile against the payment provider every day.'],['sched','Distributed job scheduler','Store jobs with their next run time and have workers lease them with a timeout. Delivery is at least once, so handlers must be idempotent, and a leader enqueues due jobs.']];
+const CORE=[
+['os','Operating systems',[['Process vs thread','A process has its own address space and resources. Threads share their process\'s memory, so they are cheaper to create and switch between, but they need synchronization to avoid races.'],['Four conditions for deadlock','Mutual exclusion, hold and wait, no preemption, and circular wait. Break any one to prevent deadlock. The usual fix is a global lock ordering.'],['Mutex vs semaphore','A mutex lets one holder in and only the owner can release it. A semaphore is a counter that admits up to N holders, and any thread can signal it.'],['Virtual memory and paging','Each process sees its own address space, mapped to physical frames by page tables. The TLB caches translations, and a page fault loads a missing page from disk.'],['CPU scheduling','FCFS, shortest job first, round robin, priority and multilevel feedback queues. Each trades throughput against latency and the risk of starvation.'],['What a context switch costs','Saving and restoring registers and the stack pointer, switching page tables between processes, and the indirect cost of cold caches and a flushed TLB.']]],
+['db','Databases',[['ACID','Atomicity: all or nothing. Consistency: constraints hold. Isolation: concurrent transactions do not interfere. Durability: committed data survives crashes, via the write-ahead log.'],['Isolation levels and anomalies','Read uncommitted allows dirty reads. Read committed allows non-repeatable reads. Repeatable read allows phantoms. Serializable allows none of these.'],['How indexes work','B+ trees support equality and range queries, and hash indexes support equality only. Composite indexes follow the left-prefix rule. Every index slows down writes.'],['Normalization','1NF means atomic values, 2NF means no partial dependency on the key, and 3NF means no transitive dependency. Denormalize on purpose when reads dominate.'],['Join types and algorithms','Inner, left, right and full outer joins. The engine executes them with nested loop, hash join or sort-merge join, depending on size and indexes.'],['Optimistic vs pessimistic locking','Pessimistic locking locks rows up front (SELECT ... FOR UPDATE). Optimistic locking checks a version column on write and retries on conflict, which works best when conflicts are rare.']]],
+['net','Networking',[['What happens when you type a URL','DNS lookup, then a TCP handshake, then a TLS handshake. The browser sends an HTTP request, the server responds, and the browser parses, fetches sub-resources and renders.'],['TCP vs UDP','TCP is connection-oriented, reliable and ordered, with flow and congestion control. UDP is connectionless and best-effort with lower overhead, which suits DNS, games, video and QUIC.'],['TCP handshake and teardown','The handshake is SYN, SYN-ACK, ACK. Teardown is FIN, ACK, FIN, ACK, and the side that closes first waits in TIME_WAIT.'],['HTTP/1.1 vs HTTP/2 vs HTTP/3','HTTP/1.1 keeps connections alive but has one request in flight per connection. HTTP/2 multiplexes streams over one TCP connection. HTTP/3 runs over QUIC on UDP and removes head-of-line blocking at the transport layer.'],['TLS handshake','Client and server agree on a version and cipher. The server proves its identity with a certificate, an ECDHE key exchange derives session keys, and TLS 1.3 does this in one round trip.'],['TCP/IP layers','Link, internet (IP), transport (TCP/UDP) and application (HTTP, DNS). The OSI model splits these into seven layers.']]],
+['oop','Object-oriented design',[['The four pillars','Encapsulation, abstraction, inheritance and polymorphism. Be ready to give a concrete example of each from your own code.'],['SOLID','Single responsibility, open/closed, Liskov substitution, interface segregation and dependency inversion.'],['Composition vs inheritance','Inheritance models is-a relationships and couples tightly. Composition models has-a, is more flexible, and is usually preferred.'],['Interface vs abstract class','An interface is a pure contract. An abstract class can hold shared state and partial implementation. A class can usually implement many interfaces but extend only one class.'],['Patterns worth knowing','Singleton, factory, builder, strategy, observer, decorator and adapter. Know when each one helps and when it is over-engineering.'],['Overloading vs overriding','Overloading means the same name with different parameters, resolved at compile time. Overriding means a subclass replaces a method, resolved at runtime.']]]
+];
+const STAR=[['Situation','One or two sentences of context.'],['Task','What you owned and why it mattered.'],['Action','What you did. This should be most of the answer, said with "I".'],['Result','Numbers, the outcome and what you learned.']];
+const BQ=['Tell me about yourself','The project you are most proud of','A time you disagreed with a teammate or manager','A time you failed or made a mistake','A time you delivered under a tight deadline','A time you influenced people without authority','A time you worked through ambiguity','A time you received critical feedback','A time you went beyond your role for a user or customer','A time you simplified something complex','Why this company, and why this role'];
+const PLAN=[['Week 1','Arrays & hashing, two pointers, sliding window'],['Week 2','Stack, binary search, linked list'],['Week 3','Trees and tries'],['Week 4','Heaps and backtracking'],['Week 5','Graphs and advanced graphs'],['Week 6','1-D and 2-D dynamic programming'],['Week 7','Greedy, intervals, bits; system design building blocks'],['Week 8','Classic designs, core CS, behavioral stories, mock interviews']];
+const DN={E:'Easy',M:'Medium',H:'Hard'};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const KEY='prepAtlas.v1';
+let S={done:{},rev:{},notes:{},days:{},f:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const ALL=T.flatMap(t=>t.p.map(([n,s,d])=>({id:'p-'+s,n,s,d,t})));
+const IDS={dsa:ALL.map(x=>x.id),sf:SF.map(x=>'sf-'+x[0]),sd:SD.map(x=>'sd-'+x[0]),core:CORE.flatMap(([k,,q])=>q.map((_,i)=>'cs-'+k+i)),b:BQ.map((_,i)=>'b-'+i)};
+const TR=[{k:'dsa',n:'Data structures & algorithms',ids:IDS.dsa,d:T.length+' patterns in learning order'},{k:'design',n:'System design',ids:[...IDS.sf,...IDS.sd],d:SF.length+' building blocks, '+SD.length+' classic designs'},{k:'core',n:'Core CS',ids:IDS.core,d:'Operating systems, databases, networking, OOP'},{k:'behavioral',n:'Behavioral',ids:IDS.b,d:BQ.length+' questions to build stories for'}];
+const cnt=ids=>ids.filter(i=>S.done[i]).length;
+
+const row=(id,t,x='',d='')=>`<li class="it" id="${id}" data-d="${d}"><label class="ck"><input type="checkbox" data-id="${id}" aria-label="Mark done"${S.done[id]?' checked':''}></label><div class="nm">${t}${x}</div><button class="rv" data-rv="${id}" aria-pressed="${!!S.rev[id]}">Revise</button><button class="nb${S.notes[id]?' has':''}" data-nb="${id}" aria-expanded="false">Note</button><textarea class="nt" data-nt="${id}" hidden aria-label="Notes" placeholder="Approach, complexity, gotchas. Saved in this browser.">${esc(S.notes[id]||'')}</textarea></li>`;
+
+$('#dsaList').innerHTML=T.map(t=>`<section class="topic" id="t-${t.id}"><div class="th"><h2>${esc(t.n)}</h2><span class="cnt" data-cnt="${t.id}"></span></div><p class="when"><b>Spot it:</b> ${esc(t.when)}</p><details class="tpl"><summary>Template</summary><div class="cp"><button class="copy" data-copy="${t.id}">Copy</button></div><pre><code>${esc(t.tpl)}</code></pre></details><ul class="list">${t.p.map(([n,s,d])=>row('p-'+s,`<a href="https://leetcode.com/problems/${s}/" target="_blank" rel="noopener">${esc(n)}</a>`,`<span class="d ${d}">${DN[d]}</span>`,d)).join('')}</ul></section>`).join('');
+$('#fw').innerHTML=FW.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+$('#sfList').innerHTML=SF.map(([k,n,e])=>row('sf-'+k,`<details><summary>${esc(n)}</summary><p>${esc(e)}</p></details>`)).join('');
+$('#sdList').innerHTML=SD.map(([k,n,e])=>row('sd-'+k,`<details><summary>${esc(n)}</summary><p>${esc(e)}</p></details>`)).join('');
+$('#coreList').innerHTML=CORE.map(([k,n,q],ci)=>`<section class="topic" id="c-${k}"><div class="th"><h2>${esc(n)}</h2><span class="cnt" data-cnt="c-${k}"></span></div><ul class="list" style="margin-top:8px">${q.map(([a,b],i)=>row('cs-'+k+i,`<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`)).join('')}</ul></section>`).join('');
+$('#star').innerHTML=STAR.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+$('#bList').innerHTML=BQ.map((q,i)=>row('b-'+i,`<span>${esc(q)}</span>`)).join('');
+$('#plan').innerHTML=PLAN.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+
+function streak(){const d=new Date();let n=0;if(!S.days[ymd(d)])d.setDate(d.getDate()-1);while(S.days[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+function drawMap(){
+  const svg=$('#map'),w=svg.clientWidth;if(w<100)return;
+  const n=T.length,cols=w>960?6:w>640?5:w>440?4:3,rows=Math.ceil(n/cols);
+  const px=Math.max(48,Math.min(80,w/(cols*2))),gy=100,top=30,h=top+(rows-1)*gy+56;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  const span=(w-2*px)/(cols-1);
+  const pts=T.map((t,i)=>{const r=Math.floor(i/cols),c0=i%cols,c=r%2?cols-1-c0:c0;return[px+c*span,top+r*gy]});
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<n;i++){const[a,b]=pts[i-1],[x,y]=pts[i];if(y!==b){const o=px*0.95*(x>w/2?1:-1);d+=` C${a+o},${b} ${x+o},${y} ${x},${y}`}else d+=` L${x},${y}`}
+  const C=2*Math.PI*15;
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="var(--road)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--sky)" stroke-width="2" stroke-dasharray="8 10"/>`+T.map((t,i)=>{const[x,y]=pts[i],tot=t.p.length,dn=t.p.filter(p=>S.done['p-'+p[1]]).length,f=dn/tot;
+    return `<a href="#dsa" data-go="t-${t.id}" aria-label="${esc(t.n)}: ${dn} of ${tot} done"><circle cx="${x}" cy="${y}" r="20" fill="var(--stop)" stroke="var(--road)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--org)" stroke-width="6" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>${f===1?`<path d="M${x-6},${y} l4,4 l8,-9" fill="none" stroke="var(--org)" stroke-width="3" stroke-linecap="round"/>`:''}<text x="${x}" y="${y+40}" text-anchor="middle">${esc(t.s)}</text></a>`}).join('');
+}
+const ro=new ResizeObserver(drawMap);ro.observe($('#map'));
+
+function potd(){
+  const t=ymd(new Date());let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
+  const i=h%ALL.length;let k=0;while(k<ALL.length-1&&S.done[ALL[(i+k)%ALL.length].id])k++;const p=ALL[(i+k)%ALL.length];
+  $('#potd').innerHTML=`<span>${esc(p.t.n)} · <span class="d ${p.d}">${DN[p.d]}</span></span><a class="go" href="https://leetcode.com/problems/${p.s}/" target="_blank" rel="noopener">${esc(p.n)}</a><span>${S.done[p.id]?'Done today. Nice.':'Solve one a day to keep your streak going.'}</span><button class="btn ghost" data-go="${p.id}" data-view="dsa">Open in the list</button>`;
+}
+
+function renderProgress(){
+  $('#pTracks').innerHTML=TR.map(t=>{const c=cnt(t.ids),p=Math.round(c/t.ids.length*100);return `<div class="prow"><span>${esc(t.n)}</span><div class="bar"><i style="width:${p}%"></i></div><span>${c}/${t.ids.length}</span></div>`}).join('');
+  $('#pDiff').innerHTML=['E','M','H'].map(k=>{const ids=ALL.filter(x=>x.d===k).map(x=>x.id),c=cnt(ids);return `<div class="prow"><span>${DN[k]}</span><div class="bar"><i style="width:${Math.round(c/ids.length*100)}%"></i></div><span>${c}/${ids.length}</span></div>`}).join('');
+  const R=Object.keys(S.rev).filter(k=>S.rev[k]&&IDX.some(x=>x.id===k));
+  $('#rq').innerHTML=R.length?R.map(id=>{const x=IDX.find(y=>y.id===id);return `<li><a href="#${x.v}" data-go="${id}" data-view="${x.v}">${esc(x.l)} <span class="muted">· ${esc(x.sub)}</span></a></li>`}).join(''):'<li class="muted" style="padding:12px 0">Nothing flagged. Press Revise on any item to queue it here.</li>';
+  const d=new Date();d.setDate(d.getDate()-27);let hs='';
+  for(let i=0;i<28;i++){const k=ymd(d),v=S.days[k]||0;hs+=`<i title="${k}: ${v}" style="${v?`background:var(--org);opacity:${Math.min(1,.35+v*.2)}`:''}"></i>`;d.setDate(d.getDate()+1)}
+  $('#heat').innerHTML=hs;
+}
+
+function devCard(){
+  let d={};try{d=JSON.parse(localStorage.getItem('prepAtlas.devops.v1')||'{}')||{}}catch(e){}
+  const n=Object.keys(d.done||{}).length,s=Object.keys(d.solved||{}).length;
+  return `<a class="card" href="devops.html"><h3>DevOps</h3><p>Linux to Kubernetes in six modules, with videos, labs, quizzes, practice problems and five capstone projects</p><span class="big">${n}</span><p>${n} lessons done · ${s} problems solved</p></a>`;
+}
+function update(){
+  const c=cnt(IDS.dsa);$('#fSolved').textContent=c;$('#fSolvedL').textContent='of '+IDS.dsa.length+' problems solved';
+  $('#fStreak').textContent=streak();$('#fRev').textContent=Object.values(S.rev).filter(Boolean).length;
+  T.forEach(t=>{const ids=t.p.map(p=>'p-'+p[1]),n=cnt(ids),el=$(`[data-cnt="${t.id}"]`);el.textContent=n+' of '+ids.length+' done';el.classList.toggle('full',n===ids.length)});
+  CORE.forEach(([k,,q])=>{const ids=q.map((_,i)=>'cs-'+k+i),n=cnt(ids);$(`[data-cnt="c-${k}"]`).textContent=n+' of '+ids.length+' reviewed'});
+  $('[data-cnt="sf"]').textContent=cnt(IDS.sf)+' of '+IDS.sf.length+' reviewed';
+  $('[data-cnt="sd"]').textContent=cnt(IDS.sd)+' of '+IDS.sd.length+' practised';
+  $('[data-cnt="b"]').textContent=cnt(IDS.b)+' of '+IDS.b.length+' ready';
+  $('#tracks').innerHTML=TR.map(t=>{const c=cnt(t.ids),p=Math.round(c/t.ids.length*100);return `<a class="card" href="#${t.k}"><h3>${esc(t.n)}</h3><p>${esc(t.d)}</p><span class="big">${p}%</span><div class="bar"><i style="width:${p}%"></i></div><p>${c} of ${t.ids.length} done</p></a>`}).join('')+devCard();
+  drawMap();potd();if(cur==='progress')renderProgress();
+}
+
+const IDX=[...T.map(t=>({id:'t-'+t.id,l:t.n,sub:'DSA pattern',v:'dsa'})),...ALL.map(x=>({id:x.id,l:x.n,sub:x.t.s+' · '+DN[x.d],v:'dsa'})),...SF.map(([k,n])=>({id:'sf-'+k,l:n,sub:'Building block',v:'design'})),...SD.map(([k,n])=>({id:'sd-'+k,l:'Design: '+n,sub:'System design',v:'design'})),...CORE.flatMap(([k,n,q])=>q.map(([a],i)=>({id:'cs-'+k+i,l:a,sub:n,v:'core'}))),...BQ.map((q,i)=>({id:'b-'+i,l:q,sub:'Behavioral',v:'behavioral'}))];
+
+const V=['home','dsa','design','core','behavioral','progress'];let cur='home',pending=null;
+function show(v){
+  if(!V.includes(v))v='home';cur=v;
+  $$('main>section').forEach(s=>s.hidden=s.dataset.v!==v);
+  $$('#links a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='progress')renderProgress();
+  if(v==='home')drawMap();
+  if(pending){const el=document.getElementById(pending);pending=null;if(el){el.hidden=false;const tp=el.closest('.topic');if(tp)tp.hidden=false;requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});if(el.classList.contains('it')){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}})}}
+  else window.scrollTo(0,0);
+}
+function go(id,v){pending=id;if(location.hash!=='#'+v)location.hash=v;else show(v)}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+function applyF(){
+  const q=$('#fq').value.trim().toLowerCase(),d=$('#fd').value,st=$('#fs').value;S.f={q:$('#fq').value,d,st};save();
+  $$('#dsaList .it').forEach(li=>{const id=li.id;li.hidden=!((!d||li.dataset.d===d)&&(!q||li.querySelector('.nm').textContent.toLowerCase().includes(q))&&(st==='all'||(st==='todo'&&!S.done[id])||(st==='done'&&S.done[id])||(st==='rev'&&S.rev[id])))});
+  $$('#dsaList .topic').forEach(s=>s.hidden=!s.querySelector('.it:not([hidden])'));
+}
+$('#fq').value=S.f.q||'';$('#fd').value=S.f.d||'';$('#fs').value=S.f.st||'all';
+['#fq','#fd','#fs'].forEach(s=>$(s).addEventListener('input',applyF));
+
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  if(e.target.checked){S.done[id]=ymd(new Date());const t=ymd(new Date());S.days[t]=(S.days[t]||0)+1}
+  else{delete S.done[id]}
+  save();update();
+});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){e.preventDefault();const id=g.dataset.go;go(id,g.dataset.view||(id.startsWith('t-')||id.startsWith('p-')?'dsa':'home'));return}
+  const r=e.target.closest('[data-rv]');
+  if(r){const id=r.dataset.rv;S.rev[id]=!S.rev[id];if(!S.rev[id])delete S.rev[id];r.setAttribute('aria-pressed',!!S.rev[id]);save();update();return}
+  const nb=e.target.closest('[data-nb]');
+  if(nb){const ta=nb.parentElement.querySelector('.nt'),o=ta.hidden;ta.hidden=!o;nb.setAttribute('aria-expanded',o);if(o)ta.focus();return}
+  const cp=e.target.closest('[data-copy]');
+  if(cp){const t=T.find(x=>x.id===cp.dataset.copy);navigator.clipboard.writeText(t.tpl).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1500)}).catch(()=>{cp.textContent='Select and copy';});return}
+});
+document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.nt;if(!id)return;const v=e.target.value;if(v.trim())S.notes[id]=v;else delete S.notes[id];e.target.parentElement.querySelector('.nb').classList.toggle('has',!!v.trim());save()});
+
+$('#exp').addEventListener('click',()=>{const s=JSON.stringify({done:S.done,rev:S.rev,notes:S.notes,days:S.days});navigator.clipboard.writeText(s).then(()=>$('#expMsg').textContent='Copied to clipboard').catch(()=>{$('#imp').value=s;$('#expMsg').textContent='Copy the text in the box below'})});
+$('#impB').addEventListener('click',()=>{try{const j=JSON.parse($('#imp').value);if(!j||typeof j!=='object'||!j.done)throw 0;['done','rev','notes','days'].forEach(k=>{if(j[k]&&typeof j[k]==='object')S[k]=j[k]});save();location.reload()}catch(e){$('#impMsg').textContent='That does not look like Prep Atlas data.'}});
+let rArm=0;$('#rst').addEventListener('click',()=>{const b=$('#rst');if(!rArm){rArm=1;b.textContent='Press again to erase everything';setTimeout(()=>{rArm=0;b.textContent='Reset all progress'},4000);return}S={done:{},rev:{},notes:{},days:{},f:{}};save();location.reload()});
+
+const pal=$('#pal'),pq=$('#pq'),pr=$('#pr');let hits=[],sel=0;
+function renderPal(){const q=pq.value.trim().toLowerCase();hits=(q?IDX.filter(x=>(x.l+' '+x.sub).toLowerCase().includes(q)):IDX.filter(x=>x.id.startsWith('t-'))).slice(0,12);sel=Math.min(sel,Math.max(0,hits.length-1));
+  pr.innerHTML=hits.length?hits.map((x,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><span>${esc(x.l)}</span><small>${esc(x.sub)}</small></li>`).join(''):'<li class="muted">No matches</li>'}
+function openPal(){pal.hidden=false;pq.value='';sel=0;renderPal();pq.focus()}
+function closePal(){pal.hidden=true}
+function pick(i){const x=hits[i];if(!x)return;closePal();go(x.id,x.v)}
+$('#sbtn').addEventListener('click',openPal);
+pal.addEventListener('click',e=>{if(e.target===pal)closePal();const li=e.target.closest('[data-i]');if(li)pick(+li.dataset.i)});
+pq.addEventListener('input',()=>{sel=0;renderPal()});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.hidden?openPal():closePal();return}
+  if(e.key==='/'&&pal.hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();openPal();return}
+  if(pal.hidden)return;
+  if(e.key==='Escape')closePal();
+  else if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,hits.length-1);renderPal()}
+  else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);renderPal()}
+  else if(e.key==='Enter'){e.preventDefault();pick(sel)}
+});
+
+update();applyF();show(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>

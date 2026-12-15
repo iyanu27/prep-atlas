@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevOps track</title>
+<meta name="claude:search" content="A free DevOps and SRE course in six modules, from Linux and networking through Docker, CI/CD, AWS, Terraform, Kubernetes, observability and incident response. Each lesson has an explanation, commands, a cheat sheet, a hands-on lab, interview questions and a quiz, and there are practice problems for troubleshooting, platform design and implementation. It looks like a sky-blue course map with module stops, similar to a DevOps roadmap or interview prep handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6eef6);--mute:light-dark(#4b5f78,#9db2c8);--sky:light-dark(#4fb3e8,#123a5c);--road:light-dark(#10223a,#d7ebf8);--org:#ff7a1a;--orgInk:light-dark(#b84f05,#ff9a4d);--line:light-dark(#dfe8f0,#1d3550);--soft:light-dark(#f2f8fc,#0f2236);--stop:light-dark(#fff,#0b1726);--ok:light-dark(#0b6b4f,#5fd3a8);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:19px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sky{background:var(--sky)}
+nav{position:sticky;top:0;z-index:5;background:var(--sky);border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:8px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:12px}
+.brand{font:700 22px Outfit,sans-serif;text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:2px;flex:1}
+.links a{flex:none;text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap;font-weight:500;min-height:44px;display:flex;align-items:center}
+.links a[aria-current=page]{background:var(--bg)}
+.sbtn{border:0;background:var(--bg);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.lede{font-size:18px;max-width:64ch;margin:12px 0 0}
+.crumb{font-size:15px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.crumb a{text-decoration:none;font-weight:500}.crumb a:hover{text-decoration:underline}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:24px}
+.figs b{display:block;font:700 clamp(30px,4vw,44px)/1 Outfit,sans-serif}
+.figs span{font-size:15px}
+#route{display:block;width:100%;margin-top:28px}
+#route text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+.mod{padding-top:28px;margin-top:28px;border-top:2px solid var(--line)}
+.mod:first-child{border-top:0;margin-top:0;padding-top:0}
+.th{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cnt{color:var(--mute);font-size:15px;white-space:nowrap}
+.cnt.full{color:var(--orgInk);font-weight:600}
+.blurb{margin:8px 0 12px;color:var(--mute);max-width:75ch}
+.ls{list-style:none;margin:0;padding:0}
+.ls a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;min-height:52px}
+.ls a:hover{background:var(--soft)}
+.ls .t{font-weight:500}
+.ls small{color:var(--mute);font-size:14px;white-space:nowrap}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center}
+.dot.on{background:var(--org);border-color:var(--org)}
+.dot.on::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:16px;padding:24px;margin-top:40px}
+.btn{border:0;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.on{background:var(--org);color:#fff}
+.les{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.side h3{font-size:16px;margin-bottom:6px}
+.side ol{list-style:none;padding:0;margin:0}
+.side a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:15px;min-height:44px}
+.side a[aria-current=page]{background:var(--soft);font-weight:600}
+.side .dot{width:16px;height:16px;flex:none;border-width:2px}
+.side .dot.on::after{width:4px;height:7px;border-width:0 2px 2px 0}
+@media(min-width:960px){.les{grid-template-columns:260px minmax(0,1fr)}.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}}
+.doc{max-width:780px}
+.doc h2{margin:36px 0 10px}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:22px}
+.doc li{margin-bottom:6px}
+.jump{display:flex;gap:8px;margin:0 0 8px;padding-bottom:4px}
+.jump button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.code{margin:6px 0 16px;border-radius:12px;background:var(--soft);overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 0 16px;color:var(--mute);font-size:13px}
+.copy{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;cursor:pointer;min-height:34px;font-size:14px}
+pre{margin:0;padding:10px 16px 14px;font:14px/1.5 ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font:14px/1.5 ui-monospace,Menlo,monospace;white-space:normal;width:40%;overflow-wrap:anywhere}
+.lab{background:var(--sky);border-radius:16px;padding:20px 24px;margin-top:8px}
+.lab ol{padding-left:22px}
+.lab p:last-child{margin:0}
+details.qa{border-bottom:1px solid var(--line)}
+details.qa summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px}
+details.qa p{color:var(--mute)}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+legend{font-weight:600;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;min-height:44px}
+.opt:hover{background:var(--soft)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--org);flex:none}
+.opt.right{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.wrong{background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.why{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.score{font:600 20px Outfit,sans-serif}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:40px;padding-top:24px;border-top:2px solid var(--line)}
+.notes{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft);font-size:16px;resize:vertical}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tools input,.tools select{min-height:44px;border-radius:10px;border:0;background:var(--bg);padding:0 12px;font-size:16px}
+.tools input{flex:1 1 220px}
+.pl{list-style:none;margin:0;padding:0}
+.pl a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.pl a:hover{background:var(--soft)}
+.pl .t{font-weight:500;display:block}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{font-size:13px;padding:2px 9px;border-radius:20px;font-weight:600;background:var(--soft);color:var(--mute)}
+.pill.M{background:color-mix(in srgb,var(--sky) 35%,transparent);color:var(--ink)}
+.pill.H{background:color-mix(in srgb,var(--org) 22%,transparent);color:var(--orgInk)}
+.sky .pill{background:var(--bg)}
+.hint{background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 10px}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:20px}
+.stats div{background:var(--soft);border-radius:14px;padding:14px}
+.stats b{display:block;font:700 26px Outfit,sans-serif}
+.muted{color:var(--mute)}
+#pal{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,#0b1726 55%,transparent);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}
+#pal[hidden]{display:none}
+.pbox{width:min(640px,100%);background:var(--bg);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0006}
+#pq{width:100%;border:0;border-bottom:1px solid var(--line);padding:18px 20px;font-size:18px;background:transparent;outline:none}
+#pr{list-style:none;margin:0;padding:6px;max-height:60vh;overflow:auto}
+#pr li{padding:10px 14px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+#pr li[aria-selected=true]{background:var(--soft);outline:2px solid var(--sky)}
+#pr small{color:var(--mute);font-size:13px;white-space:nowrap}
+.vids{display:grid;gap:12px;margin:8px 0 16px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.vid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:14px;background:var(--soft);text-decoration:none}
+.vid:hover{outline:2px solid var(--sky)}
+.vid b{display:block;font-weight:600;line-height:1.35}
+.vid small{display:block;color:var(--mute);font-size:14px;margin:2px 0 6px}
+.vid .w{display:block;font-size:15px}
+.play{width:64px;height:44px;border-radius:10px;background:var(--org);position:relative;flex:none}
+.play::after{content:"";position:absolute;left:26px;top:13px;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
+.wbtn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;min-height:44px;cursor:pointer;font-size:14px;color:var(--mute)}
+.wbtn[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
+.more{font-size:15px}
+.mv{margin-top:14px}
+.mv h3{font-size:16px;margin-bottom:4px}
+.caps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.cap{background:var(--soft);border-radius:16px;padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.cap:hover{outline:2px solid var(--sky)}
+.cap p{margin:0;color:var(--mute);font-size:15px}
+.cap .tag{align-self:flex-start}
+.chk{list-style:none;padding:0;margin:0 0 12px}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--org);flex:none}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:20px}
+.facts div{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px}
+.facts b{display:block;font:600 17px Outfit,sans-serif}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--mute);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:640px){.sbtn kbd{display:none}td:first-child{width:45%}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html#home">Prep Atlas</a>
+    <div class="links scroll">
+      <a href="index.html#dsa">DSA</a><a href="index.html#design">System design</a><a href="index.html#core">Core CS</a><a href="devops.html" aria-current="page">DevOps</a><a href="index.html#behavioral">Behavioral</a><a href="index.html#progress">Progress</a>
+    </div>
+    <button class="sbtn" id="sbtn" aria-label="Search">Search <kbd>⌘K</kbd></button>
+  </div>
+</nav>
+<main id="view"><div class="band sky"><div class="wrap"><h1>DevOps track</h1><p class="lede">Loading lessons…</p></div></div></main>
+<footer class="band">
+  <div class="wrap">
+    <span>Prep Atlas · DevOps track, free to use</span>
+    <span>Progress, quiz scores and notes are stored locally in your browser.</span>
+  </div>
+</footer>
+<div id="pal" hidden>
+  <div class="pbox" role="dialog" aria-label="Search">
+    <input id="pq" placeholder="Search lessons and problems" autocomplete="off" aria-label="Search">
+    <ul id="pr" role="listbox"></ul>
+  </div>
+</div>
+
+<script src="devops/m1.js"></script>
+<script src="devops/m2.js"></script>
+<script src="devops/m3.js"></script>
+<script src="devops/m4.js"></script>
+<script src="devops/m5.js"></script>
+<script src="devops/m6.js"></script>
+<script src="devops/problems.js"></script>
+<script src="devops/videos.js"></script>
+<script src="devops/projects.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const KEY='prepAtlas.devops.v1',MAIN='prepAtlas.v1';
+let S={done:{},quiz:{},solved:{},notes:{},f:{},watched:{},proj:{},chk:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const tick=()=>{try{const m=JSON.parse(localStorage.getItem(MAIN)||'{}')||{};m.days=m.days||{};const t=ymd(new Date());m.days[t]=(m.days[t]||0)+1;localStorage.setItem(MAIN,JSON.stringify(m))}catch(e){}};
+
+const SHORT={m1:'Foundations',m2:'Build & ship',m3:'Cloud & IaC',m4:'Kubernetes',m5:'Operate',m6:'Career'};
+const M=(window.DEVOPS||[]).slice().sort((a,b)=>a.order-b.order);
+const L=[];M.forEach((m,mi)=>m.lessons.forEach(l=>L.push(Object.assign(l,{mod:m,mi}))));
+const P=window.DEVOPS_PROBLEMS||[];
+const VD=window.DEVOPS_VIDEOS||{modules:{},lessons:{}},PJ=window.DEVOPS_PROJECTS||[];
+S.watched=S.watched||{};S.proj=S.proj||{};S.chk=S.chk||{};
+const vid=v=>`<div class="vrow"><a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.y)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><span><b>${esc(v.t)}</b><small>${esc(v.c)} · YouTube</small><span class="w">${esc(v.w)}</span></span></a><button class="wbtn" data-watch="${esc(v.y)}" aria-pressed="${!!S.watched[v.y]}">${S.watched[v.y]?'Watched':'Mark watched'}</button></div>`;
+const ytSearch=q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+const TY={troubleshoot:'Troubleshoot',design:'Design',implement:'Implement'},DN={E:'Easy',M:'Medium',H:'Hard'};
+const doneN=ls=>ls.filter(l=>S.done[l.id]).length;
+
+const code=c=>`<div class="code"><div class="ch"><span>${esc(c.lang)}</span><button class="copy" data-copy>Copy</button></div><pre><code>${esc(c.src.join('\n'))}</code></pre></div>`;
+const sec=s=>`<h2>${esc(s.h)}</h2>${s.p.map(x=>`<p>${esc(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${s.code?code(s.code):''}`;
+const notes=id=>`<h2>Your notes</h2><textarea class="notes" data-note="${esc(id)}" aria-label="Your notes" placeholder="Saved in this browser as you type.">${esc(S.notes[id]||'')}</textarea>`;
+
+const ro=new ResizeObserver(()=>drawRoute());
+function drawRoute(){
+  const svg=$('#route');if(!svg)return;const w=svg.clientWidth;if(w<100||!M.length)return;
+  const n=M.length,cols=w>720?n:Math.min(3,n),rows=Math.ceil(n/cols),px=Math.max(56,Math.min(90,w/(cols*2))),gy=104,top=30,h=top+(rows-1)*gy+56;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  const span=cols>1?(w-2*px)/(cols-1):0;
+  const pts=M.map((m,i)=>{const r=Math.floor(i/cols),c0=i%cols,c=r%2?cols-1-c0:c0;return[cols>1?px+c*span:w/2,top+r*gy+(rows===1?(i%2?14:-6):0)]});
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<n;i++){const[a,b]=pts[i-1],[x,y]=pts[i];if(Math.abs(y-b)>40){const o=px*0.95*(x>w/2?1:-1);d+=` C${a+o},${b} ${x+o},${y} ${x},${y}`}else{const mx=(a+x)/2;d+=` C${mx},${b} ${mx},${y} ${x},${y}`}}
+  const C=2*Math.PI*17;
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="var(--road)" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--sky)" stroke-width="2" stroke-dasharray="8 10"/>`+M.map((m,i)=>{const[x,y]=pts[i],f=doneN(m.lessons)/m.lessons.length;
+    return `<a href="#mod-${esc(m.id)}" data-scroll="mod-${esc(m.id)}" aria-label="${esc(m.title)}"><circle cx="${x}" cy="${y}" r="22" fill="var(--stop)" stroke="var(--road)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--org)" stroke-width="6" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/><text x="${x}" y="${y+5}" text-anchor="middle" style="font-weight:700">${i+1}</text><text x="${x}" y="${y+44}" text-anchor="middle">${esc(SHORT[m.id]||m.title)}</text></a>`}).join('');
+}
+
+function home(){
+  const mins=L.reduce((a,l)=>a+(l.mins||0),0),passed=Object.values(S.quiz).filter(q=>q.s===q.t).length;
+  const next=L.find(l=>!S.done[l.id]);
+  return `<div class="band sky"><div class="wrap">
+    <h1>DevOps track</h1>
+    <p class="lede">${M.length} modules take you from Linux and networking to Kubernetes in production and incident response. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
+    <div class="figs"><div><b>${doneN(L)}<span style="font-size:.5em"> / ${L.length}</span></b><span>lessons done</span></div><div><b>${passed}</b><span>quizzes aced</span></div><div><b>${P.filter(p=>S.solved[p.id]).length}<span style="font-size:.5em"> / ${P.length}</span></b><span>problems solved</span></div><div><b>${Math.round(mins/60)}h</b><span>of study</span></div></div>
+    <svg id="route" role="img" aria-label="Course route with your progress through each module"></svg>
+    <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a></p>
+  </div></div>
+  <div class="band"><div class="wrap">${M.map((m,i)=>{const n=doneN(m.lessons);return `<section class="mod" id="mod-${esc(m.id)}"><div class="th"><h2>Module ${i+1} · ${esc(m.title)}</h2><span class="cnt${n===m.lessons.length?' full':''}">${n} of ${m.lessons.length} done</span></div><p class="blurb">${esc(m.blurb)}</p><ol class="ls">${m.lessons.map(l=>{const q=S.quiz[l.id];return `<li><a href="#${esc(l.id)}"><span class="dot${S.done[l.id]?' on':''}"></span><span class="t">${esc(l.title)}</span><small>${q?`Quiz ${q.s}/${q.t} · `:''}${l.mins} min</small></a></li>`}).join('')}</ol>${(VD.modules[m.id]||[]).length?`<div class="mv"><h3>Watch after this module</h3><div class="vids">${VD.modules[m.id].map(vid).join('')}</div></div>`:''}</section>`}).join('')}
+    <section class="mod" id="capstones"><div class="th"><h2>Capstone projects</h2><span class="cnt">${PJ.filter(p=>S.proj[p.id]).length} of ${PJ.length} done</span></div><p class="blurb">Five projects to build once you've finished the modules. Each one explains why it matters to employers and how to build it step by step, with a free way to do it and videos to watch alongside.</p><div class="caps">${PJ.map(capCard).join('')}</div></section>
+    <div class="cta"><div><h2>Practice problems</h2><p class="muted" style="margin:6px 0 0">${P.length} interview-style problems on troubleshooting, platform design and implementation, each with hints and a full worked solution.</p></div><a class="btn" href="#problems">Open problems</a></div>
+  </div></div>`;
+}
+
+function lesson(l){
+  const i=L.indexOf(l),prev=L[i-1],nx=L[i+1],m=l.mod;
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Module ${l.mi+1} · ${esc(m.title)}</span></div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p><p class="muted" style="color:inherit;margin:10px 0 0">${l.mins} min · ${l.sections.length} sections · lab · ${l.interview.length} interview questions · quiz</p></div></div>
+  <div class="band"><div class="wrap les">
+    <aside class="side"><h3>Module ${l.mi+1}</h3><ol>${m.lessons.map(x=>`<li><a href="#${esc(x.id)}"${x===l?' aria-current="page"':''}><span class="dot${S.done[x.id]?' on':''}"></span>${esc(x.title)}</a></li>`).join('')}</ol></aside>
+    <article class="doc">
+      <div class="jump scroll">${[['s-learn','Lesson'],['s-vid','Videos'],['s-cheat','Cheat sheet'],['s-lab','Lab'],['s-int','Interview'],['s-quiz','Quiz']].map(([a,b])=>`<button data-jump="${a}">${b}</button>`).join('')}</div>
+      <div id="s-learn">${l.sections.map(sec).join('')}</div>
+      <h2 id="s-vid">Watch next</h2><p>Finished reading? These videos explain the same ideas another way. They open on YouTube.</p><div class="vids">${(VD.lessons[l.id]||[]).map(vid).join('')}</div><p class="more"><a href="${ytSearch(l.title+' tutorial')}" target="_blank" rel="noopener">Search YouTube for more on ${esc(l.title)}</a></p>
+      <h2 id="s-cheat">Cheat sheet</h2><div class="scroll"><table><tbody>${l.cheats.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>
+      <h2 id="s-lab">Hands-on lab</h2><div class="lab"><p><b>Goal:</b> ${esc(l.lab.goal)}</p><ol>${l.lab.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p><b>Check:</b> ${esc(l.lab.check)}</p></div>
+      <h2 id="s-int">Interview questions</h2>${l.interview.map(x=>`<details class="qa"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}
+      <h2 id="s-quiz">Quiz</h2><form id="quiz" data-l="${esc(l.id)}">${l.quiz.map((q,qi)=>`<fieldset><legend>${esc(q.q)}</legend>${q.options.map((o,oi)=>`<label class="opt" id="o-${qi}-${oi}"><input type="radio" name="q${qi}" value="${oi}">${esc(o)}</label>`).join('')}<p class="why" id="w-${qi}" hidden>${esc(q.why)}</p></fieldset>`).join('')}<div class="foot" style="margin-top:0;border:0;padding:0"><button class="btn" type="submit">Check answers</button><span class="score" id="score">${S.quiz[l.id]?`Best: ${S.quiz[l.id].s}/${S.quiz[l.id].t}`:''}</span></div></form>
+      ${notes(l.id)}
+      <div class="foot"><button class="btn${S.done[l.id]?' on':''}" data-done="${esc(l.id)}">${S.done[l.id]?'Completed':'Mark lesson complete'}</button><span style="display:flex;gap:10px;flex-wrap:wrap">${prev?`<a class="btn ghost" href="#${esc(prev.id)}">Previous</a>`:''}${nx?`<a class="btn ghost" href="#${esc(nx.id)}">Next: ${esc(nx.title)}</a>`:`<a class="btn ghost" href="#problems">Practice problems</a>`}</span></div>
+    </article>
+  </div></div>`;
+}
+
+function problems(){
+  const f=S.f;
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Practice</span></div><h1>Practice problems</h1><p class="lede">Do these the way you would in an interview. Talk through your approach out loud, use the hints one at a time, and only then open the worked solution.</p>
+  <div class="stats">${Object.keys(TY).map(k=>{const ps=P.filter(p=>p.type===k);return `<div><b>${ps.filter(p=>S.solved[p.id]).length}/${ps.length}</b>${TY[k]}</div>`}).join('')}</div>
+  <div class="tools"><input id="fq" type="search" placeholder="Filter by title or tag" aria-label="Filter problems" value="${esc(f.q||'')}"><select id="ft" aria-label="Type"><option value="">All types</option>${Object.entries(TY).map(([k,v])=>`<option value="${k}"${f.t===k?' selected':''}>${v}</option>`).join('')}</select><select id="fd" aria-label="Difficulty"><option value="">All levels</option>${Object.entries(DN).map(([k,v])=>`<option value="${k}"${f.d===k?' selected':''}>${v}</option>`).join('')}</select><select id="fs" aria-label="Status"><option value="">All</option><option value="todo"${f.s==='todo'?' selected':''}>Not solved</option><option value="done"${f.s==='done'?' selected':''}>Solved</option></select></div></div></div>
+  <div class="band"><div class="wrap"><ul class="pl" id="plist">${P.map(p=>`<li data-t="${p.type}" data-d="${p.diff}" data-id="${esc(p.id)}"><a href="#${esc(p.id)}"><span class="dot${S.solved[p.id]?' on':''}"></span><span><span class="t">${esc(p.title)}</span><span class="pills"><span class="pill">${TY[p.type]}</span><span class="pill ${p.diff}">${DN[p.diff]}</span>${p.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</span></span></a></li>`).join('')}</ul><p class="muted" id="none" hidden>No problems match these filters.</p></div></div>`;
+}
+function filterP(){
+  const q=$('#fq').value.trim().toLowerCase(),t=$('#ft').value,d=$('#fd').value,s=$('#fs').value;S.f={q:$('#fq').value,t,d,s};save();
+  let any=0;$$('#plist li').forEach(li=>{const id=li.dataset.id,ok=(!t||li.dataset.t===t)&&(!d||li.dataset.d===d)&&(!s||(s==='done')===!!S.solved[id])&&(!q||li.textContent.toLowerCase().includes(q));li.hidden=!ok;if(ok)any=1});$('#none').hidden=!!any;
+}
+
+function problem(p){
+  const i=P.indexOf(p),nx=P[i+1];
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><a href="#problems">Practice</a></div><h1>${esc(p.title)}</h1><div class="pills"><span class="pill">${TY[p.type]}</span><span class="pill ${p.diff}">${DN[p.diff]}</span>${p.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><p class="lede" style="margin-top:16px">${esc(p.prompt)}</p></div></div>
+  <div class="band"><div class="wrap"><article class="doc">
+    <h2 style="margin-top:0">Hints</h2><div id="hints"></div><button class="btn ghost" id="hintB" data-n="0">Show a hint (${p.hints.length} available)</button>
+    <h2>Worked solution</h2><button class="btn" id="solB">Show solution</button><div id="sol" hidden>${p.solution.map(sec).join('')}</div>
+    ${notes(p.id)}
+    <div class="foot"><button class="btn${S.solved[p.id]?' on':''}" data-solved="${esc(p.id)}">${S.solved[p.id]?'Solved':'Mark as solved'}</button><span style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="#problems">All problems</a>${nx?`<a class="btn ghost" href="#${esc(nx.id)}">Next problem</a>`:''}</span></div>
+  </article></div></div>`;
+}
+
+function capCard(p,i){const n=p.done.filter((_,k)=>S.chk[p.id+':'+k]).length;return `<a class="cap" href="#${esc(p.id)}"><span class="pill tag${S.proj[p.id]?' H':''}">${S.proj[p.id]?'Done':'Project '+(i+1)+' · '+esc(p.level)}</span><h3>${esc(p.title)}</h3><p>${esc(p.pitch)}</p><p>${esc(p.time)} · ${n} of ${p.done.length} checks · ${p.videos.length} videos</p></a>`}
+
+function project(p){
+  const i=PJ.indexOf(p),nx=PJ[i+1],mods=p.modules.map(id=>{const k=M.findIndex(m=>m.id===id);return k<0?'':`<a href="#mod-${esc(id)}">Module ${k+1} · ${esc(SHORT[id]||M[k].title)}</a>`}).filter(Boolean).join(', ');
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><a href="#projects">Capstone projects</a></div><h1>${esc(p.title)}</h1><p class="lede">${esc(p.pitch)}</p>
+    <div class="facts"><div><b>Level</b>${esc(p.level)}</div><div><b>Time</b>${esc(p.time)}</div><div><b>Builds on</b>${mods}</div></div></div></div>
+  <div class="band"><div class="wrap"><article class="doc">
+    <div class="jump scroll">${[['p-why','Why'],['p-arch','Architecture'],['p-how','How'],['p-vid','Videos'],['p-done','Done when']].map(([a,b])=>`<button data-jump="${a}">${b}</button>`).join('')}</div>
+    <h2 id="p-why" style="margin-top:8px">Why build this</h2><ul>${p.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h2>Stack</h2><div class="pills">${p.stack.map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>
+    <h2 id="p-arch">Architecture</h2><ul>${p.arch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h2 id="p-how">How to build it</h2>${p.steps.map((s,k)=>sec({h:'Step '+(k+1)+': '+s.h,p:s.p,list:s.list,code:s.code})).join('')}
+    <h2>Doing it for free</h2><div class="lab"><p>${esc(p.free)}</p></div>
+    <h2 id="p-vid">Videos: why and how</h2><p>Watch these before or during the build. They open on YouTube.</p><div class="vids">${p.videos.map(vid).join('')}</div><p class="more"><a href="${ytSearch(p.title+' devops project')}" target="_blank" rel="noopener">Search YouTube for more walkthroughs</a></p>
+    <h2 id="p-done">Done when</h2><p>Tick these off as you go. They're also the bullet points for your CV.</p><ul class="chk">${p.done.map((x,k)=>`<li><label><input type="checkbox" data-chk="${esc(p.id)}:${k}"${S.chk[p.id+':'+k]?' checked':''}>${esc(x)}</label></li>`).join('')}</ul>
+    <h2>Stretch goals</h2><ul>${p.stretch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${notes(p.id)}
+    <div class="foot"><button class="btn${S.proj[p.id]?' on':''}" data-proj="${esc(p.id)}">${S.proj[p.id]?'Project complete':'Mark project complete'}</button><span style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost" href="#projects">All projects</a>${nx?`<a class="btn ghost" href="#${esc(nx.id)}">Next project</a>`:''}</span></div>
+  </article></div></div>`;
+}
+function projects(){
+  return `<div class="band sky"><div class="wrap"><div class="crumb"><a href="#home">DevOps</a><span>›</span><span>Capstone projects</span></div><h1>Capstone projects</h1><p class="lede">Build these after the six modules. Each one is a portfolio piece that maps to the questions DevOps interviews actually ask, with a free way to build it and videos explaining why and how.</p></div></div>
+  <div class="band"><div class="wrap"><div class="caps" style="margin-top:0">${PJ.map(capCard).join('')}</div></div></div>`;
+}
+
+let curP=null;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));ro.disconnect();curP=null;
+  const l=L.find(x=>x.id===h),p=P.find(x=>x.id===h),cp=PJ.find(x=>x.id===h);
+  if(!M.length){$('#view').innerHTML=`<div class="band sky"><div class="wrap"><h1>DevOps track</h1><p class="lede">The lesson files did not load. Keep devops.html next to its devops folder.</p></div></div>`;return}
+  if(l){$('#view').innerHTML=lesson(l);document.title=l.title+' · DevOps track'}
+  else if(p){curP=p;$('#view').innerHTML=problem(p);document.title=p.title+' · DevOps practice'}
+  else if(cp){$('#view').innerHTML=project(cp);document.title=cp.title+' · DevOps capstone'}
+  else if(h==='projects'){$('#view').innerHTML=projects();document.title='DevOps capstone projects'}
+  else if(h==='problems'){$('#view').innerHTML=problems();filterP();document.title='DevOps practice problems'}
+  else if(h.startsWith('mod-')||h==='capstones'){$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track';const el=document.getElementById(h);if(el){requestAnimationFrame(()=>el.scrollIntoView());return}}
+  else{$('#view').innerHTML=home();ro.observe($('#route'));document.title='DevOps track'}
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const t=c.closest('.code').querySelector('code').textContent;navigator.clipboard.writeText(t).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)}).catch(()=>{c.textContent='Select to copy'});return}
+  const j=e.target.closest('[data-jump]');if(j){document.getElementById(j.dataset.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  const sc=e.target.closest('[data-scroll]');if(sc){e.preventDefault();const el=document.getElementById(sc.dataset.scroll);if(el)el.scrollIntoView();return}
+  const d=e.target.closest('[data-done]');if(d){const id=d.dataset.done;if(S.done[id])delete S.done[id];else{S.done[id]=ymd(new Date());tick()}save();d.classList.toggle('on',!!S.done[id]);d.textContent=S.done[id]?'Completed':'Mark lesson complete';const sd=$(`.side a[href="#${CSS.escape(id)}"] .dot`);if(sd)sd.classList.toggle('on',!!S.done[id]);return}
+  const so=e.target.closest('[data-solved]');if(so){const id=so.dataset.solved;if(S.solved[id])delete S.solved[id];else{S.solved[id]=ymd(new Date());tick()}save();so.classList.toggle('on',!!S.solved[id]);so.textContent=S.solved[id]?'Solved':'Mark as solved';return}
+  if(e.target.id==='hintB'&&curP){const b=e.target,n=+b.dataset.n;if(n<curP.hints.length){$('#hints').insertAdjacentHTML('beforeend',`<p class="hint"><b>Hint ${n+1}:</b> ${esc(curP.hints[n])}</p>`);b.dataset.n=n+1;const left=curP.hints.length-n-1;if(left)b.textContent=`Show another hint (${left} left)`;else b.hidden=true}return}
+  const wb=e.target.closest('[data-watch]');if(wb){const y=wb.dataset.watch;if(S.watched[y])delete S.watched[y];else S.watched[y]=ymd(new Date());save();$$(`[data-watch="${CSS.escape(y)}"]`).forEach(b=>{b.setAttribute('aria-pressed',!!S.watched[y]);b.textContent=S.watched[y]?'Watched':'Mark watched'});return}
+  const pj=e.target.closest('[data-proj]');if(pj){const id=pj.dataset.proj;if(S.proj[id])delete S.proj[id];else{S.proj[id]=ymd(new Date());tick()}save();pj.classList.toggle('on',!!S.proj[id]);pj.textContent=S.proj[id]?'Project complete':'Mark project complete';return}
+  if(e.target.id==='solB'){const s=$('#sol');s.hidden=!s.hidden;e.target.textContent=s.hidden?'Show solution':'Hide solution';return}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='quiz')return;e.preventDefault();
+  const l=L.find(x=>x.id===e.target.dataset.l);let s=0;
+  l.quiz.forEach((q,qi)=>{const sel=e.target.querySelector(`input[name="q${qi}"]:checked`),v=sel?+sel.value:-1;
+    q.options.forEach((_,oi)=>{const o=$(`#o-${qi}-${oi}`);o.classList.toggle('right',oi===q.answer&&v!==-1);o.classList.toggle('wrong',oi===v&&v!==q.answer)});
+    $(`#w-${qi}`).hidden=v===-1;if(v===q.answer)s++});
+  const best=S.quiz[l.id];if(!best||s>=best.s)S.quiz[l.id]={s,t:l.quiz.length};save();
+  $('#score').textContent=`You scored ${s}/${l.quiz.length}`+(s===l.quiz.length?'. Perfect.':'. Answers explained above.');
+});
+document.addEventListener('input',e=>{
+  const ck=e.target.dataset&&e.target.dataset.chk;if(ck){if(e.target.checked)S.chk[ck]=1;else delete S.chk[ck];save();return}
+  const n=e.target.dataset&&e.target.dataset.note;if(n){const v=e.target.value;if(v.trim())S.notes[n]=v;else delete S.notes[n];save();return}
+  if(['fq','ft','fd','fs'].includes(e.target.id))filterP();
+});
+
+const IDX=[...L.map(l=>({h:l.id,l:l.title,sub:'Module '+(l.mi+1)+' · '+(SHORT[l.mod.id]||l.mod.title)})),...P.map(p=>({h:p.id,l:p.title,sub:TY[p.type]+' · '+DN[p.diff]})),...PJ.map((p,i)=>({h:p.id,l:p.title,sub:'Capstone project '+(i+1)}))];
+const pal=$('#pal'),pq=$('#pq'),pr=$('#pr');let hits=[],sel=0;
+function renderPal(){const q=pq.value.trim().toLowerCase();hits=(q?IDX.filter(x=>(x.l+' '+x.sub).toLowerCase().includes(q)):IDX).slice(0,12);sel=Math.min(sel,Math.max(0,hits.length-1));pr.innerHTML=hits.length?hits.map((x,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}"><span>${esc(x.l)}</span><small>${esc(x.sub)}</small></li>`).join(''):'<li class="muted">No matches</li>'}
+function openPal(){pal.hidden=false;pq.value='';sel=0;renderPal();pq.focus()}
+function pick(i){const x=hits[i];if(!x)return;pal.hidden=true;location.hash=x.h}
+$('#sbtn').addEventListener('click',openPal);
+pal.addEventListener('click',e=>{if(e.target===pal)pal.hidden=true;const li=e.target.closest('[data-i]');if(li)pick(+li.dataset.i)});
+pq.addEventListener('input',()=>{sel=0;renderPal()});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.hidden?openPal():pal.hidden=true;return}
+  if(e.key==='/'&&pal.hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();openPal();return}
+  if(pal.hidden)return;
+  if(e.key==='Escape')pal.hidden=true;
+  else if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,hits.length-1);renderPal()}
+  else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);renderPal()}
+  else if(e.key==='Enter'){e.preventDefault();pick(sel)}
+});
+
+route();
+}
+</script>
+</body>
+</html>
