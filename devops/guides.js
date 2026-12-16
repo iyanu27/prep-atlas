@@ -1138,5 +1138,557 @@ window.DEVOPS_GUIDES = {
     "check": "Someone new can read report.md in 3 minutes and say what the RPO and RTO are, whether they were met, what broke, what was fixed and what you would save."
    }
   ]
+ },
+ "mini-blue-green": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "06-blue-green",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/06-blue-green"
+  },
+  "steps": [
+   {
+    "h": "Create the cluster and build three releases",
+    "why": "You need a cluster where you can watch traffic from the outside, the way users see it. The NodePort mapped to localhost:8080 sends your traffic through a real Service and kube-proxy, not through kubectl port-forward, which pins one pod and would hide the switch. Three image tags from the same source stand in for three releases, so the exercise is about release mechanics, not code.",
+    "how": [
+     "Run scripts/setup.sh to create the kind cluster bluegreen (1 control plane, 2 workers) and install Argo Rollouts with its Helm chart for phase 2. The chart version pin is at the top of the script; check the argo-helm releases page for a newer one.",
+     "Run scripts/build-and-load.sh. It builds ../app once, tags the api as v1, v2 and v3, builds the web image as v1 and loads all of them into the kind nodes, so no registry is needed. Replace owner in the kustomization files if you use your own registry tags."
+    ],
+    "files": [
+     "cluster/kind.yaml",
+     "scripts/setup.sh",
+     "scripts/build-and-load.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/setup.sh",
+      "./scripts/build-and-load.sh",
+      "kubectl get nodes",
+      "kubectl -n argo-rollouts get pods"
+     ]
+    },
+    "check": "Three nodes are Ready, the argo-rollouts controller is Running, and crictl images on a worker lists linkly-api v1, v2 and v3."
+   },
+   {
+    "h": "Deploy the shared pieces and the blue colour",
+    "why": "Blue-green duplicates the stateless tier only. Postgres and the web tier are shared, which is the strength (no data sync between colours) and the catch (both versions must work with the same schema at the same time). The active Service is the single point users go through, so its selector is the whole design.",
+    "how": [
+     "Run scripts/deploy-base.sh: it creates the linkly-db Secret with a random password, the namespace with the restricted Pod Security Standard, Postgres and web. Then kubectl apply -k phase1-manual creates api-blue with 3 pods on v1, api-green with 0 pods on v2, and the two Services.",
+     "Read phase1-manual/services.yaml: api selects slot blue and api-preview selects slot green. Read the comment in k8s/base/web.yaml: nginx resolves the api ClusterIP once, and the ClusterIP never changes when the selector does, so a switch needs no reload and no DNS TTL."
+    ],
+    "files": [
+     "scripts/deploy-base.sh",
+     "k8s/base/postgres.yaml",
+     "k8s/base/web.yaml",
+     "phase1-manual/api-blue.yaml",
+     "phase1-manual/api-green.yaml",
+     "phase1-manual/services.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/deploy-base.sh",
+      "kubectl apply -k phase1-manual",
+      "kubectl -n linkly rollout status deploy/api-blue",
+      "kubectl -n linkly get endpointslices -l kubernetes.io/service-name=api"
+     ]
+    },
+    "check": "A POST to localhost:8080/api/links returns 201, and the api Service's endpoints are the three blue pod IPs."
+   },
+   {
+    "h": "Deploy green and smoke test it through the preview Service",
+    "why": "The point of blue-green is that the new version is fully deployed and testable before users reach it. Readiness probes only prove the process is up; a smoke test proves the user journeys work. Interviewers ask how you know green is good before you switch, and the answer is a preview endpoint plus an automated test.",
+    "how": [
+     "Scale api-green to 3 replicas and wait for the rollout. In GitOps you would change replicas from 0 to 3 in api-green.yaml with a pull request instead.",
+     "Run scripts/smoke-test.sh api-preview. It port-forwards to the preview Service and checks /healthz, /readyz, creating a link and following it with an expected 302."
+    ],
+    "files": [
+     "scripts/smoke-test.sh",
+     "phase1-manual/api-green.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl -n linkly scale deploy/api-green --replicas 3",
+      "kubectl -n linkly rollout status deploy/api-green",
+      "./scripts/smoke-test.sh api-preview"
+     ]
+    },
+    "check": "The script prints Smoke test PASSED, and users on localhost:8080 are still served only by blue."
+   },
+   {
+    "h": "Switch traffic with zero downtime",
+    "why": "A selector patch is one API call, but zero downtime depends on details: the target must have every replica Ready, existing connections to the old pods must be allowed to finish, and the old colour must stay up so a rollback is instant. You measure it with real traffic instead of assuming it.",
+    "how": [
+     "In one terminal run scripts/watch-traffic.sh 180: it creates a link and follows it about ten times a second through the web tier, printing per-second counts of 302 and anything else.",
+     "In a second terminal run scripts/switch.sh green. It refuses if green is not fully Ready, reruns the smoke test, patches api to slot green and api-preview to slot blue, and prints the endpoints before and after."
+    ],
+    "files": [
+     "scripts/watch-traffic.sh",
+     "scripts/switch.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/watch-traffic.sh 180",
+      "./scripts/switch.sh green",
+      "kubectl -n linkly logs -f -l slot=green --prefix | grep redirect"
+     ]
+    },
+    "check": "The watcher shows only 302 through the switch and ends with other=0, and the api endpoints are now the green pod IPs."
+   },
+   {
+    "h": "Roll back instantly and decide when blue can go",
+    "why": "Fast, boring rollback is the main reason teams pick blue-green. Because blue is still running and warm, rollback is the same one-call switch in the other direction: seconds, not a redeploy. The cost is double capacity until you are confident, so you need an explicit rule for when the old colour is scaled down.",
+    "how": [
+     "With traffic running, switch back to blue and then forward to green again. Note how long each takes and that no request fails.",
+     "After a bake time you choose (for example 30 minutes of healthy SLO dashboards), scale api-blue to 0. The next release goes into the idle slot, so the colours ping-pong and neither is production permanently."
+    ],
+    "files": [
+     "scripts/switch.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/switch.sh blue",
+      "./scripts/switch.sh green",
+      "kubectl -n linkly scale deploy/api-blue --replicas 0"
+     ]
+    },
+    "check": "Both switches show zero non-302 responses, and after the scale-down switch.sh blue refuses with 0/0 ready pods instead of switching into nothing."
+   },
+   {
+    "h": "Change the database without breaking either colour",
+    "why": "Blue-green makes the app tier reversible, but the database is shared and not reversible. A migration that renames a column breaks blue the moment it runs, and a rollback to blue breaks too. Expand/contract splits a breaking change into backward-compatible steps, and how you handle schema changes in blue-green is the most common follow-up question on this topic.",
+    "how": [
+     "With both colours running and traffic on, apply db with kustomize. The Job runs db/01-expand.sql: it adds destination next to target, installs a trigger that keeps the two in sync whichever one a version writes, and backfills in committed batches of 1000 with a lock_timeout so it never blocks traffic.",
+     "Read db/02-contract.sql and its header but do not run it: it drops target, which this app still reads. Contract runs a release later, once no running or rollback-able version needs the old column."
+    ],
+    "files": [
+     "db/01-expand.sql",
+     "db/02-contract.sql",
+     "db/migrate-job.yaml",
+     "db/kustomization.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -k db/",
+      "kubectl -n linkly logs -f job/db-expand",
+      "kubectl -n linkly exec postgres-0 -- psql -U linkly -d linkly -c \"SELECT code, target, destination FROM links ORDER BY created_at DESC LIMIT 3\""
+     ]
+    },
+    "check": "The Job ends with rows_not_backfilled 0, traffic shows zero errors during the migration, and new links have both target and destination filled."
+   },
+   {
+    "h": "Run the same release with Argo Rollouts",
+    "why": "The manual version teaches the mechanism but relies on a human doing steps in the right order. The Argo Rollouts blueGreen strategy encodes them: new ReplicaSet, preview Service, smoke test as prePromotionAnalysis, an explicit promotion because autoPromotionEnabled is false, the switch, and a scaleDownDelaySeconds rollback window.",
+    "how": [
+     "Delete the phase 1 objects and apply phase2-rollouts/releases/v1. Watch the Rollout with kubectl argo rollouts get rollout api -n linkly --watch, start the traffic watcher, then apply releases/v2.",
+     "Watch the new ReplicaSet come up behind api-preview, the smoke-test AnalysisRun run a Job and succeed, and the Rollout pause. Promote it. Read the numbered comment in base/rollout.yaml and the Job in base/analysis-smoke.yaml."
+    ],
+    "files": [
+     "phase2-rollouts/base/rollout.yaml",
+     "phase2-rollouts/base/services.yaml",
+     "phase2-rollouts/base/analysis-smoke.yaml",
+     "phase2-rollouts/releases/v1/kustomization.yaml",
+     "phase2-rollouts/releases/v2/kustomization.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl delete -k phase1-manual",
+      "kubectl apply -k phase2-rollouts/releases/v1",
+      "kubectl argo rollouts get rollout api -n linkly --watch",
+      "kubectl apply -k phase2-rollouts/releases/v2",
+      "kubectl argo rollouts promote api -n linkly"
+     ]
+    },
+    "check": "The v2 ReplicaSet is stable and active, the v1 ReplicaSet scales down after 120 s, the AnalysisRun is Successful, and the traffic watcher counted zero errors."
+   },
+   {
+    "h": "Block a bad release and roll back",
+    "why": "A release process is only as good as what it does with a bad version. v3 connects to the wrong database: its pods are Ready but every create returns 500, a bug readiness probes cannot see. The pre-promotion smoke test must abort the rollout and leave users on v2 without anyone having to act.",
+    "how": [
+     "Apply phase2-rollouts/releases/v3-bad and watch the Rollout: the AnalysisRun fails, the Rollout is aborted and Degraded, and api still points at the v2 ReplicaSet. Read the smoke Job log to see which check failed. Re-apply releases/v2 to restore the desired state, which in GitOps is reverting the v3 commit.",
+     "For a rollback after a promotion, use kubectl argo rollouts undo followed by promote within scaleDownDelaySeconds, while the old ReplicaSet is still warm. Check the revision history first, because undo goes to the previous revision, and under Argo CD revert the commit instead of rolling back imperatively."
+    ],
+    "files": [
+     "phase2-rollouts/releases/v3-bad/kustomization.yaml",
+     "phase2-rollouts/base/analysis-smoke.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -k phase2-rollouts/releases/v3-bad",
+      "kubectl -n linkly get analysisrun",
+      "kubectl -n linkly get svc api -o jsonpath='{.spec.selector}'",
+      "kubectl apply -k phase2-rollouts/releases/v2"
+     ]
+    },
+    "check": "The traffic watcher shows zero errors during the v3 attempt, the AnalysisRun is Failed with create failed in the Job log, and after re-applying v2 the Rollout is Healthy."
+   }
+  ]
+ },
+ "mini-canary": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "07-canary-rollouts",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/07-canary-rollouts"
+  },
+  "steps": [
+   {
+    "h": "Create the cluster and the delivery platform",
+    "why": "A canary needs three things besides the app: something that splits traffic by percentage (the Gateway), something that measures each version separately (Prometheus with pod labels), and a controller that moves the split and reads the measurements (Argo Rollouts). The router choice has a shelf life: ingress-nginx was retired in March 2026, and Gateway API weights are now the portable answer.",
+    "how": [
+     "Run scripts/setup.sh. It creates the kind cluster, installs Envoy Gateway v1.10.1 with the Gateway API CRDs, applies platform/gateway.yaml (an EnvoyProxy that asks for a ClusterIP Service on kind, the GatewayClass and the Gateway eg), installs a minimal Prometheus, and installs Argo Rollouts v1.11.0 with the Gateway API traffic router plugin v0.18.0.",
+     "The plugin is a binary the controller downloads at start-up. setup.sh detects the architecture of the kind nodes, so Apple silicon gets the linux-arm64 build. Version pins are at the top of the script; check each project's releases page for newer ones."
+    ],
+    "files": [
+     "scripts/setup.sh",
+     "platform/gateway.yaml",
+     "platform/prometheus-values.yaml",
+     "platform/argo-rollouts-values.yaml",
+     "cluster/kind.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/setup.sh",
+      "kubectl -n envoy-gateway-system get gateway eg",
+      "kubectl -n argo-rollouts logs deploy/argo-rollouts | grep -i plugin"
+     ]
+    },
+    "check": "The Gateway eg is Programmed, the Argo Rollouts log shows the gatewayAPI plugin loaded, and prometheus-server is Running."
+   },
+   {
+    "h": "Deploy release v1 behind the Gateway",
+    "why": "The Rollout replaces the Deployment, and two Services over the same pods give the router two targets. Argo Rollouts adds rollouts-pod-template-hash to each Service selector so api-stable only matches stable pods and api-canary only canary pods. The HTTPRoute starts at 100/0 and from now on belongs to the controller.",
+    "how": [
+     "Run scripts/build-and-load.sh, then scripts/deploy-app.sh. It creates the database Secret (including two keys used only by the bad releases), applies releases/v1, and prepares the slow database role from db/slow-release.sql. Run scripts/port-forward.sh in another terminal to reach the gateway on localhost:8080.",
+     "Read the step table at the top of k8s/base/api-rollout.yaml, then api-services.yaml and httproutes.yaml: the api route is separate from the web route so the plugin never touches the web route, and Argo CD must ignore its weights."
+    ],
+    "files": [
+     "k8s/base/api-rollout.yaml",
+     "k8s/base/api-services.yaml",
+     "k8s/base/httproutes.yaml",
+     "releases/v1/kustomization.yaml",
+     "scripts/deploy-app.sh",
+     "scripts/port-forward.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/build-and-load.sh",
+      "./scripts/deploy-app.sh",
+      "kubectl argo rollouts get rollout api -n linkly",
+      "kubectl -n linkly get httproute linkly-api -o jsonpath='{.spec.rules[0].backendRefs}'"
+     ]
+    },
+    "check": "The Rollout is Healthy with 4 pods, the api-stable selector includes rollouts-pod-template-hash, and the HTTPRoute weights are 100 and 0."
+   },
+   {
+    "h": "Start steady load and measure a baseline",
+    "why": "A threshold is only meaningful relative to what normal looks like. Without traffic a canary has no errors and passes, a silent false positive, so the template also checks that the canary receives requests. Measure the stable version's error rate and p95 under the same load first, then set thresholds with headroom.",
+    "how": [
+     "Run scripts/load.sh 60m 40. It runs k6 as a Job in the load namespace against the Envoy Gateway Service, 80 percent redirects and 20 percent creates at 40 requests a second, so every request goes through the weighted route. scripts/curl-loop.sh is a rougher alternative without k6.",
+     "Port-forward Prometheus and run the analysis queries for all api pods: request rate by rollouts_pod_template_hash, error ratio, and p95 redirect latency from the histogram. Read k8s/base/analysis-template.yaml and set the p95 threshold to about twice your baseline if your machine is slow."
+    ],
+    "files": [
+     "scripts/load.sh",
+     "load/k6-canary.js",
+     "load/k6-job.yaml",
+     "scripts/curl-loop.sh",
+     "k8s/base/analysis-template.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/load.sh 60m 40",
+      "kubectl -n monitoring port-forward svc/prometheus-server 9090:80",
+      "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"linkly\",route=\"redirect\"}[1m])))"
+     ]
+    },
+    "check": "About 40 requests a second spread over 4 pods with one hash, error rate 0, p95 well under 250 ms. The numbers are written down."
+   },
+   {
+    "h": "Release v2 and watch it progress",
+    "why": "This is the happy path you want to be boring. Watching it once in detail shows how the pieces connect: one canary pod, the plugin rewriting the HTTPRoute to 90/10, the AnalysisRun measuring the canary hash only, and each pause ending on time because every measurement passes.",
+    "how": [
+     "In one terminal watch the Rollout with kubectl argo rollouts get rollout api -n linkly --watch. In another apply releases/v2 and print the HTTPRoute weights every few seconds.",
+     "Watch the AnalysisRun with kubectl get analysisrun -w, and in Prometheus see two hashes sharing traffic in roughly the weight ratio. kubectl argo rollouts dashboard gives a local UI on port 3100."
+    ],
+    "files": [
+     "releases/v2/kustomization.yaml",
+     "k8s/base/api-rollout.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl argo rollouts get rollout api -n linkly --watch",
+      "kubectl apply -k releases/v2",
+      "kubectl -n linkly get httproute linkly-api -o jsonpath='{.spec.rules[0].backendRefs[*].weight}'",
+      "kubectl -n linkly get analysisrun -w"
+     ]
+    },
+    "check": "The weights go 90/10, 75/25, 50/50 and back to 100/0 with v2 stable, the AnalysisRun is Successful, and k6 shows no failed checks."
+   },
+   {
+    "h": "Release a version that fails requests and watch it abort",
+    "why": "v3-bad-errors connects to the wrong database: its pods pass readiness, so Kubernetes alone would roll it out to everyone. At 10 percent weight, a tenth of requests fail for about 90 seconds; the analysis sees the canary error rate near 100 percent, fails twice and the controller aborts. What limits the blast radius of a bad deploy is a common interview question, and you will have numbers.",
+    "how": [
+     "Apply releases/v3-bad-errors and watch the Rollout. Describe the last AnalysisRun to see the error-rate measurements that failed.",
+     "Restore a good desired state by applying releases/v2 again, which in GitOps is reverting the v3 commit."
+    ],
+    "files": [
+     "releases/v3-bad-errors/kustomization.yaml",
+     "k8s/base/analysis-template.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -k releases/v3-bad-errors",
+      "kubectl argo rollouts get rollout api -n linkly --watch",
+      "kubectl -n linkly get analysisrun",
+      "kubectl apply -k releases/v2"
+     ]
+    },
+    "check": "The Rollout is Degraded with an abort caused by the error-rate metric, the HTTPRoute is back to 100/0, and you recorded the time to abort and the number of failed requests."
+   },
+   {
+    "h": "Release a version that is only slow",
+    "why": "Many bad releases do not fail, they degrade: a missing index or an extra network hop. Error-rate checks pass them. v3-bad-latency answers every request correctly 300 ms later, so this step proves the p95 check works and shows why latency is measured per route.",
+    "how": [
+     "Apply releases/v3-bad-latency and watch the Rollout and the AnalysisRun.",
+     "Read db/slow-release.sql: for the linkly_slow role, search_path puts a view in front of the links table that sleeps 300 ms per row returned, so the same binary becomes slow without errors. When it has aborted, apply releases/v2 again."
+    ],
+    "files": [
+     "releases/v3-bad-latency/kustomization.yaml",
+     "db/slow-release.sql"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -k releases/v3-bad-latency",
+      "kubectl argo rollouts get rollout api -n linkly --watch",
+      "kubectl apply -k releases/v2"
+     ]
+    },
+    "check": "error-rate stays Successful while p95-latency fails with values between 0.25 and 0.5, and the rollout aborts with zero failed requests in k6."
+   },
+   {
+    "h": "Operate it like production",
+    "why": "Automation needs manual overrides and a clear story for its own failures. If Prometheus is down, measurements end in Error and after consecutiveErrorLimit the rollout aborts: fail safe, not fail open. If Argo CD manages the route, it fights the controller unless the weights are ignored. Knowing these answers separates following a tutorial from running it.",
+    "how": [
+     "During a v2 to v1 release, try pause, promote, abort and retry, and watch what each does to the HTTPRoute weights.",
+     "Scale prometheus-server to 0 during a rollout and watch the AnalysisRun error out and the rollout abort, then scale it back. Add an ignoreDifferences entry for the linkly-api HTTPRoute backendRefs to your Argo CD Application."
+    ],
+    "files": [
+     "k8s/base/httproutes.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -k releases/v1",
+      "kubectl argo rollouts pause api -n linkly",
+      "kubectl argo rollouts promote api -n linkly",
+      "kubectl argo rollouts abort api -n linkly",
+      "kubectl argo rollouts retry rollout api -n linkly",
+      "kubectl -n monitoring scale deploy/prometheus-server --replicas 0"
+     ]
+    },
+    "check": "You can explain what each command did to the weights, and the Prometheus-down experiment ended in an aborted rollout rather than a promoted one."
+   }
+  ]
+ },
+ "mini-istio": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "08-istio-mesh",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/08-istio-mesh"
+  },
+  "steps": [
+   {
+    "h": "Install Istio in sidecar mode",
+    "why": "A mesh is a platform component with its own lifecycle, so install it the way you will upgrade it: Helm charts pinned to one Istio version, base for the CRDs and istiod for the control plane, plus the Gateway API CRDs, which Istio implements but does not ship. Interviewers ask sidecar or ambient and why: ambient is GA since Istio 1.24, but this project's L7 features (fault injection, per-route retries, outlier detection) are stable in sidecar mode while VirtualService on the ambient data plane is still Alpha in 1.32.",
+    "how": [
+     "Run scripts/setup.sh. It creates the kind cluster, installs the Gateway API v1.7.0 CRDs, installs Istio 1.32.1 with the istio/base and istio/istiod Helm charts, and applies the Prometheus, Grafana and Kiali addons from the release-1.32 branch so they match the control plane.",
+     "Read platform/istiod-values.yaml: Envoy access logs to stdout (their response flags matter later), holdApplicationUntilProxyStarts so the app waits for its sidecar, and small sidecar requests for a laptop."
+    ],
+    "files": [
+     "scripts/setup.sh",
+     "platform/istiod-values.yaml",
+     "cluster/kind.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/setup.sh",
+      "kubectl -n istio-system get pods",
+      "istioctl version"
+     ]
+    },
+    "check": "istiod, prometheus, grafana and kiali are Running in istio-system and istioctl version shows 1.32 for client and control plane."
+   },
+   {
+    "h": "Deploy Linkly into the mesh",
+    "why": "Joining the mesh is a namespace label plus a restart: the injector adds an Envoy sidecar to every new pod. What changes your design is identity: each workload gets a certificate for its ServiceAccount, so one ServiceAccount per workload stops being optional, because authorization will match on it.",
+    "how": [
+     "Run scripts/build-and-load.sh and scripts/deploy-app.sh. They create the Secret, apply k8s with kustomize (namespace with istio-injection enabled, ServiceAccounts, Postgres, web, api-v1, api-v2, a broken api pod scaled to 0, fortio, and the Istio Gateway with its HTTPRoute), then the DestinationRule subsets and a 90/10 VirtualService.",
+     "Run scripts/port-forward.sh for the app on localhost:8080 and scripts/dashboards.sh for Kiali, create a link and send a few hundred requests so the graph has data."
+    ],
+    "files": [
+     "scripts/deploy-app.sh",
+     "k8s/namespace.yaml",
+     "k8s/app/serviceaccounts.yaml",
+     "k8s/app/api-service.yaml",
+     "k8s/gateway.yaml",
+     "scripts/port-forward.sh",
+     "scripts/dashboards.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/build-and-load.sh",
+      "./scripts/deploy-app.sh",
+      "./scripts/port-forward.sh",
+      "kubectl -n linkly get pods"
+     ]
+    },
+    "check": "Every pod in linkly shows 2/2, Kiali draws gateway to web to api v1 and v2 to postgres, and istioctl analyze reports no errors."
+   },
+   {
+    "h": "Turn on strict mTLS and prove it",
+    "why": "With auto mTLS, sidecar-to-sidecar traffic is already encrypted, but the default PERMISSIVE mode still accepts plaintext, so anything without a sidecar can call your services unauthenticated. STRICT closes that. How do you know mTLS is enforced is the follow-up, and the answer is a test from outside the mesh, not a dashboard padlock.",
+    "how": [
+     "Run scripts/mtls-check.sh before and after applying mesh/01-peer-authentication.yaml. It calls the api in plaintext from a pod in the legacy namespace, which has no sidecar, and through the mesh from fortio.",
+     "Read the comments in the PeerAuthentication: namespace-level STRICT, the mesh-wide alternative in istio-system, and why you roll it out namespace by namespace."
+    ],
+    "files": [
+     "mesh/01-peer-authentication.yaml",
+     "scripts/mtls-check.sh",
+     "legacy/curl.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/mtls-check.sh",
+      "kubectl apply -f mesh/01-peer-authentication.yaml",
+      "./scripts/mtls-check.sh"
+     ]
+    },
+    "check": "Before STRICT the legacy pod gets an HTTP 404 from the api; after STRICT its connection is reset while fortio still gets through, and Kiali shows padlocks on every edge."
+   },
+   {
+    "h": "Deny by default, then allow the call graph",
+    "why": "mTLS proves who is calling; authorization decides whether they may. Without policies any workload can call any other, so one compromised pod can reach the database. Deny by default plus one ALLOW rule per edge, by ServiceAccount principal, method and path, is zero trust inside the cluster and documents the call graph.",
+    "how": [
+     "Apply mesh/02-authorization.yaml: allow-nothing (an ALLOW policy with no rules denies everything), then gateway and fortio to web, web and fortio to api for GET /r/* and POST /api/links only, and api to postgres on port 5432.",
+     "Test the user path through the gateway, then a denied path: fortio calling /metrics on the api, and fortio opening a TCP connection to postgres. Read the postgres sidecar's access log for the RBAC denial."
+    ],
+    "files": [
+     "mesh/02-authorization.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -f mesh/02-authorization.yaml",
+      "curl -s -o /dev/null -w '%{http_code}\\n' localhost:8080/r/$CODE",
+      "kubectl -n linkly exec deploy/fortio -c fortio -- fortio curl http://api:8080/metrics",
+      "kubectl -n linkly logs statefulset/postgres -c istio-proxy --tail=5 | grep -i rbac"
+     ]
+    },
+    "check": "The user path still returns 302, /metrics returns 403 RBAC access denied, the fortio connection to postgres is closed with an rbac_access_denied reason, and the app keeps working."
+   },
+   {
+    "h": "Shift traffic from v1 to v2",
+    "why": "The mesh decouples deployed from released. Both versions run, and a VirtualService sets the exact percentage per request in the caller's sidecar, independent of replica counts. Moving it is a config change with no restarts, the same primitive Argo Rollouts drives with its Istio router.",
+    "how": [
+     "Start a 10 minute fortio load against a redirect, then change the weights in mesh/20-virtualservice-split.yaml from 90/10 to 50/50 to 0/100, applying after each change. In GitOps each step is a pull request.",
+     "Watch the split in Kiali with Traffic Distribution enabled and in Prometheus with istio_requests_total summed by destination_version."
+    ],
+    "files": [
+     "mesh/20-virtualservice-split.yaml",
+     "mesh/10-destination-rule.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl -n linkly exec deploy/fortio -c fortio -- fortio load -qps 20 -t 10m http://api:8080/r/$CODE &",
+      "kubectl apply -f mesh/20-virtualservice-split.yaml",
+      "sum by (destination_version) (rate(istio_requests_total{reporter=\"source\",destination_service_name=\"api\"}[1m]))"
+     ]
+    },
+    "check": "The per-version request rate follows each weight change within seconds and fortio reports only 302 responses."
+   },
+   {
+    "h": "Timeouts, retries and fault injection",
+    "why": "A timeout bounds how long a slow dependency can hold the caller's connections, retries hide transient failures but can multiply load or duplicate non-idempotent work, and fault injection lets you test both on purpose. Doing it in the mesh gives every service the same behaviour without code changes, which is the usual answer to why a service mesh.",
+    "how": [
+     "Apply mesh/30-virtualservice-resilience.yaml: 100 percent v2, routes for the x-chaos header (delay 3 s, slow 12 s, abort 50 percent with 503) without retries or timeouts because Istio does not combine them with faults, GET redirects with a 2 s timeout and 2 retries of 500 ms each, and POST retries only on 5xx and connection errors with no per-try timeout so a retry can never duplicate a link.",
+     "Send requests with each x-chaos value through the gateway, time them, and read web's sidecar access log for the DI and FI response flags. The 12 s delay is cut off by nginx's own 10 s timeout in web."
+    ],
+    "files": [
+     "mesh/30-virtualservice-resilience.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl apply -f mesh/30-virtualservice-resilience.yaml",
+      "time curl -s -o /dev/null -w '%{http_code}\\n' -H 'x-chaos: delay' localhost:8080/r/$CODE",
+      "time curl -s -o /dev/null -w '%{http_code}\\n' -H 'x-chaos: slow' localhost:8080/r/$CODE",
+      "kubectl -n linkly logs deploy/web -c istio-proxy --tail=30"
+     ]
+    },
+    "check": "delay answers 302 after about 3 s, slow returns 504 after about 10 s, about half the abort requests return 503, and the access log shows DI and FI flags."
+   },
+   {
+    "h": "Circuit breaking and outlier detection",
+    "why": "Retries alone keep sending traffic to a bad pod and pay for every failure twice. Outlier detection ejects a pod that keeps returning 5xx, and connection pool limits make an overloaded service fail fast with 503 instead of queueing until everything times out. Interviewers like the difference and the response flags that prove which one fired.",
+    "how": [
+     "Scale api-v2-broken to 1: it points at the wrong database, passes readiness, and fails every create with 500. Run a POST load from fortio and read the Envoy stats: fortio sees almost no errors but upstream_rq_retry climbs. Apply mesh/40-destination-rule-outlier.yaml, rerun, and see ejections_active at 1 and retries stop growing.",
+     "Apply mesh/50-circuit-breaker-demo.yaml (one connection, one pending request), run fortio with 3 concurrent connections and no rate limit, and count 503 responses and upstream_rq_pending_overflow. Re-apply the outlier DestinationRule and scale the broken pod back to 0."
+    ],
+    "files": [
+     "k8s/app/api-v2-broken.yaml",
+     "mesh/40-destination-rule-outlier.yaml",
+     "mesh/50-circuit-breaker-demo.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "kubectl -n linkly scale deploy/api-v2-broken --replicas 1",
+      "kubectl -n linkly exec deploy/fortio -c fortio -- fortio load -qps 20 -t 60s -content-type application/json -payload '{\"url\":\"https://example.com/f\"}' http://api:8080/api/links",
+      "kubectl -n linkly exec deploy/fortio -c istio-proxy -- pilot-agent request GET stats | grep -E 'upstream_rq_retry:|ejections_active|pending_overflow'",
+      "kubectl apply -f mesh/40-destination-rule-outlier.yaml",
+      "kubectl apply -f mesh/50-circuit-breaker-demo.yaml",
+      "kubectl -n linkly exec deploy/fortio -c fortio -- fortio load -c 3 -qps 0 -n 60 http://api:8080/r/$CODE"
+     ]
+    },
+    "check": "With retries only, errors are hidden but retries climb; with outlier detection one host is ejected; under the demo limits many requests return 503 with flag UO and pending_overflow is non-zero."
+   },
+   {
+    "h": "Observe and debug the mesh",
+    "why": "The mesh's everyday value is uniform telemetry: every request between every workload has the same golden signals without touching code. When the mesh itself misbehaves you need to see what Envoy was told (istioctl proxy-config) and what it did (access logs and stats). Debugging the mesh broke my app is what makes you trusted to run one.",
+    "how": [
+     "With scripts/dashboards.sh running, use Kiali for the graph and its Istio Config validation, Grafana's Istio Service and Workload dashboards for success rate and latency per version, and Prometheus for istio_requests_total by response code and response flags and istio_request_duration_milliseconds for p95.",
+     "Use istioctl analyze, istioctl proxy-config routes and cluster on deploy/web, and istioctl proxy-status to see the configuration istiod pushed to each sidecar."
+    ],
+    "files": [
+     "scripts/dashboards.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "./scripts/dashboards.sh",
+      "istioctl analyze -n linkly",
+      "istioctl proxy-config routes deploy/web -n linkly --name 8080 -o json",
+      "istioctl proxy-config cluster deploy/web -n linkly --fqdn api.linkly.svc.cluster.local",
+      "istioctl proxy-status"
+     ]
+    },
+    "check": "You can show the success rate and p95 per api version in Grafana, the same numbers from PromQL, and the routes and clusters web's sidecar received from istiod."
+   }
+  ]
  }
 };
