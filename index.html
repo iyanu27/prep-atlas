@@ -363,7 +363,7 @@ function renderProgress(){
 function devCard(){
   let d={};try{d=JSON.parse(localStorage.getItem('prepAtlas.devops.v1')||'{}')||{}}catch(e){}
   const n=Object.keys(d.done||{}).length,s=Object.keys(d.solved||{}).length;
-  return `<a class="card" href="devops.html"><h3>DevOps</h3><p>Linux to Kubernetes, service mesh and platform engineering in eight modules, with videos, labs, quizzes, practice problems and five capstone projects</p><span class="big">${n}</span><p>${n} lessons done · ${s} problems solved</p></a>`;
+  return `<a class="card" href="devops.html"><h3>DevOps</h3><p>Linux to Kubernetes, platform engineering, Azure, OpenShift and AI for DevOps in eleven modules, with videos, labs, quizzes, practice problems and five capstone projects</p><span class="big">${n}</span><p>${n} lessons done · ${s} problems solved</p></a>`;
 }
 function update(){
   const c=cnt(IDS.dsa);$('#fSolved').textContent=c;$('#fSolvedL').textContent='of '+IDS.dsa.length+' problems solved';

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DevOps track</title>
-<meta name="claude:search" content="A free DevOps and SRE course in six modules, from Linux and networking through Docker, CI/CD, AWS, Terraform, Kubernetes, observability and incident response. Each lesson has an explanation, commands, a cheat sheet, a hands-on lab, interview questions and a quiz, and there are practice problems for troubleshooting, platform design and implementation. It looks like a sky-blue course map with module stops, similar to a DevOps roadmap or interview prep handbook.">
+<meta name="claude:search" content="A free DevOps and SRE course in eleven modules, from Linux and networking through Docker, CI/CD, Jenkins, AWS, Azure, Terraform, Ansible, Vault, Kubernetes, OpenShift, observability, platform engineering, MLOps, AI agents and MCP servers. Each lesson has an explanation, commands, a cheat sheet, a hands-on lab, interview questions and a quiz, and there are practice problems for troubleshooting, platform design and implementation. It looks like a sky-blue course map with module stops, similar to a DevOps roadmap or interview prep handbook.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,21 @@ a{color:inherit}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.jr{background:light-dark(#f3f7fb,#08111d);padding-block:clamp(40px,6vw,80px)}
+.jr h2{font-size:clamp(32px,5.5vw,58px);letter-spacing:-.02em;text-align:center;color:var(--ink)}
+.jr h2 em{font-style:normal;background:linear-gradient(90deg,#ff7a1a,#e8467c 35%,#8b5cf6 65%,#2f80ed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jr .sub{text-align:center;color:var(--ink);font-size:clamp(17px,2vw,20px);line-height:1.6;max-width:720px;margin:14px auto 36px}
+.jrs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.jrc{position:relative;scroll-snap-align:start;background:light-dark(color-mix(in srgb,var(--c) 11%,#fff),color-mix(in srgb,var(--c) 16%,#0b1726));border:2px solid light-dark(color-mix(in srgb,var(--c) 30%,#fff),color-mix(in srgb,var(--c) 40%,#0b1726));border-top:8px solid var(--c);border-radius:22px;padding:26px 22px 26px;text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.jrc:hover{transform:translateY(-4px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--c) 60%,transparent)}
+.jrc .n{position:absolute;top:8px;right:14px;font:800 76px/1 Outfit,Inter,sans-serif;color:color-mix(in srgb,var(--c) 28%,transparent);letter-spacing:-.04em;pointer-events:none}
+.jrc .ic{position:relative;width:54px;height:54px;border-radius:16px;background:var(--c);display:grid;place-items:center;color:#fff;margin-bottom:20px;box-shadow:0 6px 14px -6px var(--c)}
+.jrc h3{position:relative;font-size:22px;margin-bottom:10px;color:var(--ink)}
+.jrc p{position:relative;margin:0;font-size:17px;line-height:1.6;color:var(--ink)}
+.jrc .go{position:relative;display:inline-block;margin-top:14px;font-weight:600;color:light-dark(color-mix(in srgb,var(--c) 75%,#000),color-mix(in srgb,var(--c) 70%,#fff))}
+@media(max-width:700px){.jrs{grid-auto-columns:84%}}
+@media(min-width:1100px){.jrs{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.jrc{padding:24px 20px}.jrc .n{font-size:66px}.jrc h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.jrc{transition:none}.jrc:hover{transform:none}}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .sky{background:var(--sky)}
@@ -189,11 +204,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;
 <script src="devops/m6.js"></script>
 <script src="devops/m7.js"></script>
 <script src="devops/m8.js"></script>
+<script src="devops/m9.js"></script>
+<script src="devops/m10.js"></script>
+<script src="devops/m11.js"></script>
 <script src="devops/problems.js"></script>
 <script src="devops/problems-m7.js"></script>
 <script src="devops/problems-m8.js"></script>
+<script src="devops/problems-m9.js"></script>
+<script src="devops/problems-m10.js"></script>
+<script src="devops/problems-m11.js"></script>
 <script src="devops/k8s-interview.js"></script>
 <script src="devops/videos.js"></script>
+<script src="devops/videos-m9.js"></script>
+<script src="devops/videos-m10.js"></script>
+<script src="devops/videos-m11.js"></script>
 <script src="devops/projects.js"></script>
 <script src="devops/guides.js"></script>
 <script>
@@ -207,7 +231,7 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='obje
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const tick=()=>{try{const m=JSON.parse(localStorage.getItem(MAIN)||'{}')||{};m.days=m.days||{};const t=ymd(new Date());m.days[t]=(m.days[t]||0)+1;localStorage.setItem(MAIN,JSON.stringify(m))}catch(e){}};
 
-const SHORT={m1:'Foundations',m2:'Build & ship',m3:'Cloud & IaC',m4:'Kubernetes',m5:'Operate',m6:'Career',m7:'Traffic & mesh',m8:'Platform eng.'};
+const SHORT={m1:'Foundations',m2:'Build & ship',m3:'Cloud & IaC',m4:'Kubernetes',m5:'Operate',m6:'Career',m7:'Traffic & mesh',m8:'Platform eng.',m9:'Enterprise CI',m10:'Vault & Azure',m11:'Python & AI'};
 const M=(window.DEVOPS||[]).slice().sort((a,b)=>a.order-b.order);
 const L=[];M.forEach((m,mi)=>m.lessons.forEach(l=>L.push(Object.assign(l,{mod:m,mi}))));
 const P=window.DEVOPS_PROBLEMS||[];
@@ -227,7 +251,7 @@ const notes=id=>`<h2>Your notes</h2><textarea class="notes" data-note="${esc(id)
 const ro=new ResizeObserver(()=>drawRoute());
 function drawRoute(){
   const svg=$('#route');if(!svg)return;const w=svg.clientWidth;if(w<100||!M.length)return;
-  const n=M.length,cols=w>1000?n:Math.min(w>560?4:3,n),rows=Math.ceil(n/cols),px=Math.max(56,Math.min(90,w/(cols*2))),gy=104,top=30,h=top+(rows-1)*gy+56;
+  const n=M.length,cols=w>1000?Math.min(6,n):Math.min(w>560?4:3,n),rows=Math.ceil(n/cols),px=Math.max(56,Math.min(90,w/(cols*2))),gy=104,top=30,h=top+(rows-1)*gy+56;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
   const span=cols>1?(w-2*px)/(cols-1):0;
   const pts=M.map((m,i)=>{const r=Math.floor(i/cols),c0=i%cols,c=r%2?cols-1-c0:c0;return[cols>1?px+c*span:w/2,top+r*gy+(rows===1?(i%2?14:-6):0)]});
@@ -238,16 +262,28 @@ function drawRoute(){
     return `<a href="#mod-${esc(m.id)}" data-scroll="mod-${esc(m.id)}" aria-label="${esc(m.title)}"><circle cx="${x}" cy="${y}" r="22" fill="var(--stop)" stroke="var(--road)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--org)" stroke-width="6" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/><text x="${x}" y="${y+5}" text-anchor="middle" style="font-weight:700">${i+1}</text><text x="${x}" y="${y+44}" text-anchor="middle">${esc(SHORT[m.id]||m.title)}</text></a>`}).join('');
 }
 
+function jobReady(){
+  const K=(window.DEVOPS_K8S_QA||[]).length,ic=d=>`<span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+  const C=[
+    ['#mod-'+(M[0]?M[0].id:''),'#ff7a1a','Start module 1','Learn it in order',`${M.length} modules and ${L.length} lessons in plain English, from Linux to Kubernetes, Azure, OpenShift and AI for DevOps.`,'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'],
+    ['#projects','#2f80ed','See the projects','Build real projects',`${PJ.length} capstone projects with step-by-step guides that explain the why, plus working reference code on GitHub.`,'<path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/>'],
+    ['#problems','#1fa971','Try a problem','Practise hands-on',`A lab you can run on a laptop in every lesson, a quiz to check yourself, and ${P.length} interview-style problems to solve.`,'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3"/><path d="M12 15h5"/>'],
+    ['#'+(L[0]?L[0].id:''),'#8b5cf6','Open a lesson','Never stay stuck','Hand-picked videos after every lesson, cheat sheets, hints on every problem and full model solutions.','<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"/>'],
+    ['#k8s-interview','#e8467c','Practise questions','Get interview-ready',`${K} Kubernetes interview questions, model answers in every lesson, and CV advice from people recently hired.`,'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>']];
+  return `<section class="jr band" aria-labelledby="jr-h"><div class="wrap"><h2 id="jr-h">How this gets you <em>job-ready.</em></h2><p class="sub">No toy demos and no paywall. The tools, pipelines and problems production teams deal with every day.</p><div class="jrs">${C.map(([h,c,go,t,d,svg],i)=>`<a class="jrc" href="${esc(h)}" style="--c:${c}"><span class="n" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${ic(svg)}<h3>${t}</h3><p>${d}</p><span class="go">${go} →</span></a>`).join('')}</div></div></section>`;
+}
+
 function home(){
   const mins=L.reduce((a,l)=>a+(l.mins||0),0),passed=Object.values(S.quiz).filter(q=>q.s===q.t).length;
   const next=L.find(l=>!S.done[l.id]);
   return `<div class="band sky"><div class="wrap">
     <h1>DevOps track</h1>
-    <p class="lede">${M.length} modules take you from Linux and networking through Kubernetes and incident response to Envoy, service mesh, eBPF, GitOps at scale and platform engineering. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
+    <p class="lede">${M.length} modules take you from Linux and networking through Kubernetes and incident response to Envoy, service mesh, eBPF, GitOps at scale and platform engineering, then Jenkins, Vault, Azure, OpenShift, MLOps, AI agents and MCP servers. Each lesson has commands to run, a lab you can do on a laptop, interview questions with model answers and a short quiz. It's all free.</p>
     <div class="figs"><div><b>${doneN(L)}<span style="font-size:.5em"> / ${L.length}</span></b><span>lessons done</span></div><div><b>${passed}</b><span>quizzes aced</span></div><div><b>${P.filter(p=>S.solved[p.id]).length}<span style="font-size:.5em"> / ${P.length}</span></b><span>problems solved</span></div><div><b>${Math.round(mins/60)}h</b><span>of study</span></div></div>
     <svg id="route" role="img" aria-label="Course route with your progress through each module"></svg>
-    <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a><a class="btn ghost" href="#get-hired" data-scroll="get-hired" style="background:var(--bg)">Getting hired</a></p>
+    <p style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">${next?`<a class="btn" href="#${esc(next.id)}">${doneN(L)?'Continue':'Start'}: ${esc(next.title)}</a>`:`<a class="btn" href="#projects">Start the capstone projects</a>`}<a class="btn ghost" href="#projects" style="background:var(--bg)">Capstone projects</a><a class="btn ghost" href="#get-hired" data-scroll="get-hired" style="background:var(--bg)">Getting hired</a><a class="btn ghost" href="syllabus.pdf" download style="background:var(--bg)">Download syllabus (PDF)</a></p>
   </div></div>
+  ${jobReady()}
   <div class="band"><div class="wrap">${M.map((m,i)=>{const n=doneN(m.lessons);return `<section class="mod" id="mod-${esc(m.id)}"><div class="th"><h2>Module ${i+1} · ${esc(m.title)}</h2><span class="cnt${n===m.lessons.length?' full':''}">${n} of ${m.lessons.length} done</span></div><p class="blurb">${esc(m.blurb)}</p><ol class="ls">${m.lessons.map(l=>{const q=S.quiz[l.id];return `<li><a href="#${esc(l.id)}"><span class="dot${S.done[l.id]?' on':''}"></span><span class="t">${esc(l.title)}</span><small>${q?`Quiz ${q.s}/${q.t} · `:''}${l.mins} min</small></a></li>`}).join('')}</ol>${(VD.modules[m.id]||[]).length?`<div class="mv"><h3>Watch after this module</h3><div class="vids">${VD.modules[m.id].map(vid).join('')}</div></div>`:''}</section>`}).join('')}
     <section class="mod" id="capstones"><div class="th"><h2>Capstone projects</h2><span class="cnt">${PJ.filter(p=>S.proj[p.id]).length} of ${PJ.length} done</span></div><p class="blurb">Five projects to build once you've finished the modules. Each one explains why it matters to employers and how to build it step by step, with a free way to do it and videos to watch alongside.</p><div class="caps">${PJ.map(capCard).join('')}</div></section>
     ${hired()}

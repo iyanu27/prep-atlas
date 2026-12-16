@@ -6,7 +6,7 @@ A free, self-paced handbook for software engineering interviews.
 - **System design:** a 7-step framework, 14 building blocks and 12 classic designs
 - **Core CS:** operating systems, databases, networking and OOP questions with answers
 - **Behavioral:** the STAR method and questions to prepare stories for
-- **DevOps:** 8 modules and 35 lessons, from Linux to Kubernetes, Envoy and service mesh, eBPF, GitOps at scale, operators and platform engineering. Each lesson has a lab, interview questions, a quiz and videos. There are also 38 practice problems, 5 capstone projects and a CV section.
+- **DevOps:** 11 modules and 47 lessons, from Linux to Kubernetes, Envoy and service mesh, eBPF, GitOps at scale and platform engineering, then Jenkins, GitLab CI, SonarQube, Ansible at scale, Vault, Azure, Azure DevOps, OpenShift, Python for platform work, MLOps, AI agents and MCP servers. Each lesson has a lab, interview questions, a quiz and videos. There are also 47 practice problems, 69 Kubernetes interview questions, 5 capstone projects with step-by-step guides and code, a CV section and a downloadable syllabus PDF.
 
 ## Use it
 
