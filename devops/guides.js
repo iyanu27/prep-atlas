@@ -1690,5 +1690,500 @@ window.DEVOPS_GUIDES = {
     "check": "You can show the success rate and p95 per api version in Grafana, the same numbers from PromQL, and the routes and clusters web's sidecar received from istiod."
    }
   ]
+ },
+ "mini-vault-ha": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "09-vault-ha",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/09-vault-ha"
+  },
+  "steps": [
+   {
+    "h": "Create the cluster and a private CA",
+    "why": "Vault without TLS sends tokens and secrets in clear text between pods, and Raft peers would accept anyone who can reach port 8201. Each certificate must list every name clients and peers use (the Service, each pod's stable DNS name, and 127.0.0.1 for the CLI inside the pod), or the join fails with an x509 error. Interviewers ask how your Vault nodes trust each other.",
+    "how": [
+     "Copy this folder and the shared app/ folder side by side. cluster-up.sh creates a kind cluster with one control plane and three workers (one Raft voter per node), the namespaces and the HashiCorp Helm repo.",
+     "gen-tls.sh creates a private CA and server certificates for the main cluster and the unsealer, and stores them as Secrets vault-tls, vault-transit-tls and vault-ca (the CA alone, for the Vault Secrets Operator). Read its SAN list."
+    ],
+    "files": [
+     "kind/kind-config.yaml",
+     "scripts/cluster-up.sh",
+     "scripts/gen-tls.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/cluster-up.sh",
+      "scripts/gen-tls.sh",
+      "kubectl get nodes",
+      "kubectl -n vault get secret vault-tls"
+     ]
+    },
+    "check": "Four nodes are Ready, and gen-tls.sh prints SANs that include vault-0.vault-internal and IP Address 127.0.0.1."
+   },
+   {
+    "h": "Stand up the unsealer for transit auto-unseal",
+    "why": "A Vault node starts sealed and cannot read its own data until it has the root key. With Shamir keys every pod restart needs people to type key shares, so the cluster is only as available as your on-call team. Auto-unseal hands that job to a KMS, here a second Vault's transit engine; the trade-off is that the KMS becomes a dependency and losing its key loses the data.",
+    "how": [
+     "transit-up.sh installs a standalone Vault in namespace vault-transit, initialises it with one key share (lab only), unseals it, enables the transit engine and creates the key autounseal.",
+     "It writes a policy that can only encrypt and decrypt with that key, creates a periodic orphan token with it, and stores a seal transit stanza containing the token in Secret vault/vault-transit-seal, so the token never sits in a ConfigMap."
+    ],
+    "files": [
+     "values/transit-values.yaml",
+     "policies/autounseal.hcl",
+     "scripts/transit-up.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/transit-up.sh",
+      "kubectl -n vault-transit exec vault-transit-0 -- vault status"
+     ]
+    },
+    "check": "The transit Vault reports Sealed false, and Secret vault-transit-seal contains a seal stanza with key_name autounseal."
+   },
+   {
+    "h": "Deploy the 3-node Raft cluster and initialise it",
+    "why": "Integrated Raft storage removes the separate Consul cluster Vault used to need: the pods replicate data themselves and elect a leader. Three voters tolerate one failure, five tolerate two, and only the leader is active while standbys forward requests. You initialise once, on one node; with auto-unseal you get recovery keys, which cannot decrypt anything.",
+    "how": [
+     "vault-up.sh installs chart hashicorp/vault 0.35.0 (Vault 2.2.2) with values/vault-values.yaml: Raft with setNodeId, a TLS listener, three retry_join blocks that verify the leader with the CA, Kubernetes service registration, an audit volume and extraArgs that add the seal file.",
+     "It runs vault operator init with 5 recovery shares and a threshold of 3 on vault-0, saves the output to .secrets/vault-init.json (git-ignored), and waits while vault-1 and vault-2 join and unseal on their own."
+    ],
+    "files": [
+     "values/vault-values.yaml",
+     "scripts/vault-up.sh",
+     "scripts/lib.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/vault-up.sh",
+      "kubectl -n vault get pods -o wide -L vault-active"
+     ]
+    },
+    "check": "raft list-peers shows three voters with one leader, each pod runs on a different node, and exactly one pod has vault-active=true."
+   },
+   {
+    "h": "Postgres, Kubernetes auth and the database secrets engine",
+    "why": "A static database password lives forever and is shared by every replica. A dynamic credential is created per consumer, expires on its own and can be revoked by lease during an incident. Kubernetes auth lets a workload prove its identity with its service account token, which Vault checks through the TokenReview API, instead of a pre-shared secret.",
+    "how": [
+     "postgres-up.sh deploys Postgres 17 with the Linkly schema, a linkly_app group role with SELECT and INSERT on links, and a vault_admin user with CREATEROLE and ADMIN OPTION on linkly_app (required since Postgres 16).",
+     "vault-configure.sh enables a file audit device, sets autopilot to clean up dead voters, enables Kubernetes auth with a role bound to service account linkly-api in namespace linkly (audience vault), configures the database engine, rotates vault_admin's password so only Vault knows it, and creates role linkly-api with VALID UNTIL and IN ROLE linkly_app. Lab TTLs are 10 minutes, maximum 30."
+    ],
+    "files": [
+     "k8s/postgres/postgres.yaml",
+     "scripts/postgres-up.sh",
+     "scripts/vault-configure.sh",
+     "policies/linkly-api.hcl",
+     "../app/api/schema.sql"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/postgres-up.sh",
+      "scripts/vault-configure.sh",
+      "kubectl -n linkly exec postgres-0 -- psql -U postgres -d linkly -c '\\du'"
+     ]
+    },
+    "check": "Reading database/creds/linkly-api returns a v-... username with a 10m lease, and that user appears in Postgres as a member of linkly_app."
+   },
+   {
+    "h": "Deliver the credential with the Vault Secrets Operator",
+    "why": "The Agent Injector adds a sidecar, the CSI provider mounts files, and VSO syncs into a normal Kubernetes Secret, so the app needs no changes. The catch interviewers probe: an app that reads its credential once at start-up must be restarted when it changes, which VSO's rolloutRestartTargets does as a rolling restart with no downtime when there are two replicas and maxUnavailable is 0.",
+    "how": [
+     "vso-up.sh installs VSO 2.0.0, builds linkly-api:dev from ../app/api, loads it into kind and applies k8s/linkly: the ServiceAccount, a VaultConnection that verifies Vault with the CA, a VaultAuth using the Kubernetes method, and a VaultDynamicSecret.",
+     "The VaultDynamicSecret renders only DATABASE_URL into Secret linkly-db, renews the lease at 67 percent of its TTL, revokes it when deleted, and restarts the linkly-api Deployment when the credential changes. Port-forward the API, create a link, then watch the pods roll when the 30-minute maximum TTL is reached."
+    ],
+    "files": [
+     "k8s/linkly/00-serviceaccount.yaml",
+     "k8s/linkly/10-vault-connection.yaml",
+     "k8s/linkly/20-vault-dynamic-secret.yaml",
+     "k8s/linkly/30-api.yaml",
+     "scripts/vso-up.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/vso-up.sh",
+      "kubectl -n linkly get secret linkly-db -o jsonpath='{.data}' | jq 'keys'",
+      "kubectl -n linkly port-forward svc/linkly-api 8080:8080 &",
+      "curl -s -XPOST localhost:8080/api/links -d '{\"url\":\"https://example.com\"}'",
+      "kubectl -n linkly get pods -w"
+     ]
+    },
+    "check": "The Secret holds only DATABASE_URL, the POST returns 201 with a code, and after the maximum TTL the lease id changes and the API pods restart with no failed requests."
+   },
+   {
+    "h": "Back up and restore with Raft snapshots",
+    "why": "HA protects against a node dying, not against someone deleting a secrets engine or a bad upgrade, which replicate to every node instantly. Raft snapshots are the backup, and Community Edition has no built-in scheduler (automated snapshots are Enterprise), so you schedule them yourself. An untested backup is a hope, so you rehearse the restore.",
+    "how": [
+     "snapshot.sh drill saves a snapshot, overwrites secret/backup-test, restores the snapshot and checks the original value is back.",
+     "The CronJob logs in with the Kubernetes auth role vault-snapshot, whose policy can only read sys/storage/raft/snapshot, saves through the vault-active Service, verifies the file with snapshot inspect and keeps the newest 24. snapshot.sh cronjob runs it once now."
+    ],
+    "files": [
+     "scripts/snapshot.sh",
+     "k8s/backup/snapshot-cronjob.yaml",
+     "policies/snapshot.hcl"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/snapshot.sh drill",
+      "scripts/snapshot.sh cronjob"
+     ]
+    },
+    "check": "The drill prints Restore drill passed with matching before and after values, and the CronJob log ends with saved /snapshots/vault-TIMESTAMP.snap."
+   },
+   {
+    "h": "Failover test: kill the leader",
+    "why": "You only know HA works once you have watched it fail over. Raft elects a new leader within seconds of missed heartbeats, the vault-active Service follows it, and the restarted pod rejoins as a follower and unseals itself. Measuring the gap gives you a real number, and the test shows the app keeps working because it holds database credentials, not a live dependency on Vault.",
+    "how": [
+     "failover-test.sh prints the Raft peers, sends one request per second to the API in the background, deletes the leader pod and polls the vault-active label until a different pod has it.",
+     "Run it again with the node argument to stop the leader's whole kind node container, which is closer to losing a machine, then start the node again and watch the pod rejoin."
+    ],
+    "files": [
+     "scripts/failover-test.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/failover-test.sh",
+      "scripts/failover-test.sh node",
+      "kubectl -n vault get pods -L vault-active -w",
+      "scripts/down.sh --purge   # when you are finished"
+     ]
+    },
+    "check": "The script prints a new leader and the seconds it took, the app reports 0 failed requests, and list-peers shows three voters again once the old pod is back."
+   }
+  ]
+ },
+ "mini-java-pipeline": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "10-java-enterprise-pipeline",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/10-java-enterprise-pipeline"
+  },
+  "steps": [
+   {
+    "h": "Build and test the app",
+    "why": "The pipeline can only be as good as the build it wraps: if mvn verify is not green and repeatable on a clean machine, every later stage is noise. The build already enforces a few habits: Flyway owns the schema and Hibernate only validates it, tests need no database, and the version comes from a revision property so CI decides it. Interviewers ask how you version build artifacts.",
+    "how": [
+     "Create a public GitHub repo and copy this folder into it. Build with a local JDK 25 and Maven, or with the pinned Maven container if you have no Java installed.",
+     "Read app/pom.xml (Spring Boot 4.2 starters, WAR packaging, flatten and JaCoCo plugins), application.yaml (every setting overridable by environment variables, no passwords) and the two Flyway migrations."
+    ],
+    "files": [
+     "app/pom.xml",
+     "app/src/main/resources/application.yaml",
+     "app/src/main/resources/db/migration/V1__create_items.sql",
+     "app/src/test/java/com/example/inventory/item/ItemServiceTest.java",
+     "app/src/test/java/com/example/inventory/web/ItemControllerTest.java"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "mvn -q -B -f app/pom.xml verify",
+      "# or, with no Java installed:",
+      "docker run --rm -v \"$PWD/app\":/app -w /app maven:3.10.2-eclipse-temurin-25-noble mvn -q -B verify"
+     ]
+    },
+    "check": "The build exits 0 with 8 tests and 0 failures, and app/target/inventory.war exists."
+   },
+   {
+    "h": "Bring up the toolchain with Docker Compose",
+    "why": "In a company these are five teams' servers; here they are one Compose file so you can see every connection. Order matters: Jenkins needs a SonarQube token and a Nexus user that only exist after those are configured, so up.sh starts them first, configures them over their APIs, and starts Jenkins last. Nothing is clicked in a UI, so the environment can be rebuilt identically.",
+    "how": [
+     "Copy .env.example to .env, set GIT_REPO_URL to your repo and replace every change-me, then push the folder to GitHub.",
+     "Run scripts/up.sh. Read compose.yaml while it runs: exact image tags, health checks, ports bound to 127.0.0.1 only, the fixed network name cicd, and the Docker socket mount on Jenkins with its warning."
+    ],
+    "files": [
+     "compose.yaml",
+     ".env.example",
+     "scripts/up.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "cp .env.example .env   # then edit it",
+      "scripts/up.sh",
+      "docker compose ps"
+     ]
+    },
+    "check": "Every service is healthy, and Jenkins on port 8080, SonarQube on 9000 and Nexus on 8081 accept the passwords from .env."
+   },
+   {
+    "h": "Nexus: one place for every artifact",
+    "why": "An artifact repository makes builds reproducible and safe: downloads go through a proxy, so a registry outage or a deleted package does not break builds and a bad version can be blocked in one place, and releases are stored immutably so you can redeploy exactly what was tested. Expect questions on proxy repositories and snapshot versus release.",
+    "how": [
+     "nexus-setup.sh replaces the generated admin password, accepts the Community Edition EULA through the REST API (Nexus serves nothing until you do), disables anonymous access, enables the Docker Bearer Token realm and creates the docker-hosted registry on port 8082 with immutable tags.",
+     "It also creates user ci with a role limited to the Maven repositories and the Docker repository. ci/settings.xml points Maven at maven-public and reads the ci credentials from environment variables."
+    ],
+    "files": [
+     "scripts/nexus-setup.sh",
+     "ci/settings.xml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8081/repository/maven-public/   # 401",
+      "set -a; . ./.env; set +a",
+      "echo \"$NEXUS_CI_PASSWORD\" | docker login localhost:8082 -u ci --password-stdin"
+     ]
+    },
+    "check": "Anonymous requests get 401, docker login as ci succeeds, and the UI lists maven-public, maven-releases, maven-snapshots and docker-hosted."
+   },
+   {
+    "h": "SonarQube: a quality gate that can stop a release",
+    "why": "Static analysis only matters if it can fail the build. A quality gate turns findings into a yes or no decision, and gating on new code stops debt growing without failing a legacy codebase on day one. The webhook matters too: without it the pipeline waits for the gate until it times out.",
+    "how": [
+     "sonar-setup.sh changes the default admin password, creates the Inventory gate (new coverage under 80 percent, new duplication over 3 percent, new reliability or security issues worse than A, unreviewed hotspots, or overall coverage under 60 percent fail it) and makes it the default.",
+     "It registers the webhook http://jenkins:8080/sonarqube-webhook/ and writes a global analysis token into .env as SONAR_TOKEN, which Jenkins reads at start-up."
+    ],
+    "files": [
+     "scripts/sonar-setup.sh"
+    ],
+    "check": "Quality Gates shows Inventory gate as the default with six conditions, Webhooks lists jenkins, and .env contains a SONAR_TOKEN."
+   },
+   {
+    "h": "Jenkins as code: JCasC, pinned plugins and the job",
+    "why": "A Jenkins configured by clicking is a snowflake nobody can rebuild after a failed upgrade. Configuration as Code plus pinned plugins baked into the image makes Jenkins disposable. Credentials come from environment variables, and sh steps use single-quoted strings so secrets are expanded by the shell rather than interpolated by Groovy into logs.",
+    "how": [
+     "Read jenkins/Dockerfile (LTS base, Docker CLI only, plugins installed from plugins.txt) and jenkins/casc/jenkins.yaml: local admin, a permission matrix, four credentials, the SonarQube server and a Job DSL pipelineJob that reads the Jenkinsfile from your repo.",
+     "Open the Jenkinsfile and follow the first stages: build and test in a pinned Maven container on the cicd network, withSonarQubeEnv, then waitForQualityGate. Run the inventory job with DEPLOY_TARGET set to tomcat."
+    ],
+    "files": [
+     "jenkins/Dockerfile",
+     "jenkins/plugins.txt",
+     "jenkins/casc/jenkins.yaml",
+     "Jenkinsfile"
+    ],
+    "check": "The inventory job exists without being created by hand, and the first build shows 8 passing tests, a coverage report and a passed Quality gate stage."
+   },
+   {
+    "h": "Publish, containerise and scan",
+    "why": "Build once, deploy many: the artifact you tested is the one you ship, so the WAR is published to Nexus with a unique version and later deployed from there instead of being rebuilt. The image is scanned before it is pushed, so a known-exploitable CVE never reaches the registry. Gate only on fixable CRITICAL findings; gating on everything makes teams switch scanners off.",
+    "how": [
+     "Publish WAR to Nexus runs mvn deploy with revision 1.0.BUILD_NUMBER. Build image uses app/Dockerfile: a Temurin 25 JRE, non-root user 10001, the WAR started with java -jar.",
+     "Trivy scan archives the full report and then fails on fixable CRITICAL findings, honouring .trivyignore where every exception needs a reason, owner and expiry. Push image to Nexus logs in with password-stdin and pushes localhost:8082/inventory:1.0.N."
+    ],
+    "files": [
+     "Jenkinsfile",
+     "app/Dockerfile",
+     ".trivyignore"
+    ],
+    "check": "maven-releases contains inventory-1.0.N.war, docker-hosted contains inventory:1.0.N, and the build has trivy-report.txt as an artifact."
+   },
+   {
+    "h": "Deploy to Tomcat or as a container, and smoke test",
+    "why": "Many enterprises still run WARs on Tomcat, and you will be asked how you deploy without copying files by hand: the manager text API, called by a deploy-only user from an allow-listed network. The container path runs the same artifact the modern way. Either way, a deploy is not done until a health check says so.",
+    "how": [
+     "Read tomcat/Dockerfile, entrypoint.sh and manager-context.xml: manager app only, a deployer user with the manager-script role, non-root runtime. The Deploy to Tomcat stage downloads the WAR from Nexus, uploads it to the manager API and waits for /inventory/actuator/health; Flyway migrates MySQL on start-up.",
+     "Run the job again with DEPLOY_TARGET set to container to run the image from Nexus on port 8090. Smoke-test both."
+    ],
+    "files": [
+     "tomcat/Dockerfile",
+     "tomcat/entrypoint.sh",
+     "tomcat/manager-context.xml",
+     "scripts/wait-healthy.sh",
+     "scripts/smoke-test.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/smoke-test.sh                          # Tomcat",
+      "scripts/smoke-test.sh http://localhost:8090    # container"
+     ]
+    },
+    "check": "Both smoke tests print Smoke test passed, and flyway_schema_history in MySQL shows versions 1 and 2 applied successfully."
+   },
+   {
+    "h": "Prove the gates work",
+    "why": "A gate you have never seen fail is decoration. Breaking each one on purpose shows the pipeline stops at the right stage and that nothing after it runs, which is the story interviewers want: we caught this problem at that stage, before production.",
+    "how": [
+     "Break one thing at a time and push: a failing assertion in ItemServiceTest stops Build and unit test; new untested logic fails the Quality gate; an old JRE base image with critical CVEs fails Trivy scan before the push; replaying an existing version is rejected by Nexus; a wrong datasource URL fails the health check.",
+     "Revert each change and confirm the previous good version kept serving throughout. When finished, run scripts/down.sh, or down.sh --purge to delete all data."
+    ],
+    "files": [
+     "app/src/test/java/com/example/inventory/item/ItemServiceTest.java",
+     "app/Dockerfile",
+     "scripts/down.sh"
+    ],
+    "check": "Each failure stops at the expected stage with later stages skipped, and scripts/smoke-test.sh still passes against the last good deployment."
+   }
+  ]
+ },
+ "mini-gha-aks": {
+  "repo": {
+   "root": "https://github.com/iyanu27/devops-capstones",
+   "folder": "11-gha-to-aks",
+   "url": "https://github.com/iyanu27/devops-capstones/tree/main/11-gha-to-aks"
+  },
+  "steps": [
+   {
+    "h": "Create the repo and prepare Terraform",
+    "why": "The federated credentials trust one exact repository name, so the repo must exist and its name be final before Terraform runs. The subject string is case-sensitive, and a mismatch is the most common reason azure/login fails with AADSTS700213. Remote state is optional for a weekend, but say in interviews that you would use it.",
+    "how": [
+     "Create a public GitHub repo, copy this folder and the shared app/ folder into it, and log in with az login.",
+     "Copy infra/terraform.tfvars.example to terraform.tfvars and set subscription_id and github_repo. Optionally create a state storage account with the script and copy backend.tf.example to backend.tf."
+    ],
+    "files": [
+     "infra/terraform.tfvars.example",
+     "infra/backend.tf.example",
+     "scripts/create-state-storage.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "gh repo create gha-to-aks --public --clone && cd gha-to-aks",
+      "az login",
+      "cp infra/terraform.tfvars.example infra/terraform.tfvars   # edit it",
+      "terraform -chdir=infra init"
+     ]
+    },
+    "check": "gh repo view prints exactly the OWNER/REPO you put in github_repo, and terraform init succeeds."
+   },
+   {
+    "h": "Provision ACR and AKS with Terraform",
+    "why": "A cluster's security model is set at creation and is painful to change later. This one has the OIDC issuer and workload identity on, Entra ID authentication with Azure RBAC and local accounts disabled (no shared admin kubeconfig to leak), ACR without its admin user, and nodes pulling images with the kubelet identity. Azure CNI overlay with Cilium makes NetworkPolicies real.",
+    "how": [
+     "Run terraform plan and apply with the azurerm 5.x provider; AKS takes about 10 minutes.",
+     "Read infra/main.tf: the OIDC and workload identity flags, local_account_disabled, the Entra ID RBAC block, the patch upgrade channel, the autoscaling node pool, network_profile, the AcrPull assignment for the kubelet identity and the cluster-admin assignment for you."
+    ],
+    "files": [
+     "infra/versions.tf",
+     "infra/variables.tf",
+     "infra/main.tf",
+     "infra/outputs.tf"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "terraform -chdir=infra plan -out tf.plan",
+      "terraform -chdir=infra apply tf.plan",
+      "terraform -chdir=infra output"
+     ]
+    },
+    "check": "The outputs show the ACR login server, AKS name and an OIDC issuer URL, and az aks show reports OIDC issuer, workload identity and disabled local accounts all true."
+   },
+   {
+    "h": "Read the federated identities",
+    "why": "This is the heart of no secrets. Instead of one service principal with a client secret that can do everything, three identities each trust one GitHub subject and hold only what that job needs: build can push to ACR from main, and dev and prod can deploy only into their own namespace from a job running in that GitHub environment. A pull request cannot deploy because its subject matches nothing.",
+    "how": [
+     "Read infra/github_oidc.tf: issuer token.actions.githubusercontent.com, audience api://AzureADTokenExchange, subjects for ref main and for each environment, and the role assignments (AcrPush, Cluster User Role, RBAC Writer scoped to one namespace).",
+     "List the federated credentials and role assignments Azure created for the prod identity."
+    ],
+    "files": [
+     "infra/github_oidc.tf"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "rg=$(terraform -chdir=infra output -raw resource_group)",
+      "az identity list -g \"$rg\" -o table",
+      "az role assignment list --all --assignee \"$(terraform -chdir=infra output -json deploy_client_ids | jq -r .prod)\" -o table"
+     ]
+    },
+    "check": "The prod identity trusts subject repo:OWNER/REPO:environment:prod and has only the Cluster User Role and RBAC Writer scoped to namespaces/linkly-prod."
+   },
+   {
+    "h": "Bootstrap the namespaces",
+    "why": "The deploy identities are namespace-scoped on purpose, so they cannot create namespaces, a cluster-level action. An admin creates them once with Pod Security Admission set to restricted. With local accounts disabled even the admin goes through Entra ID with kubelogin, so every kubectl call is attributable in the audit log.",
+    "how": [
+     "bootstrap-namespaces.sh downloads a kubeconfig, converts it to kubelogin, waits for your cluster-admin role assignment to propagate, and creates linkly-dev and linkly-prod with the restricted Pod Security labels."
+    ],
+    "files": [
+     "scripts/bootstrap-namespaces.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/bootstrap-namespaces.sh",
+      "kubectl get ns -l pod-security.kubernetes.io/enforce=restricted"
+     ]
+    },
+    "check": "Both namespaces exist with the restricted label."
+   },
+   {
+    "h": "GitHub environments, reviewers and variables",
+    "why": "Environments are where GitHub enforces who may deploy where: required reviewers, allowed branches and environment-scoped variables. Because the OIDC subject includes the environment name, the approval gate and the Azure permission are tied together. Everything stored is a variable, not a secret: client, tenant and subscription ids identify things but grant nothing on their own.",
+    "how": [
+     "github-setup.sh sets repository variables from the Terraform outputs, creates dev and prod with a main-only branch policy, adds you as required reviewer on prod, and sets AZURE_CLIENT_ID per environment."
+    ],
+    "files": [
+     "scripts/github-setup.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/github-setup.sh YOUR_GITHUB_USERNAME",
+      "gh variable list",
+      "gh variable list --env prod",
+      "gh secret list   # empty"
+     ]
+    },
+    "check": "Settings, Environments shows prod with one required reviewer and main as the only deployment branch, and the repo has no secrets."
+   },
+   {
+    "h": "Build, push and deploy to dev",
+    "why": "Build once, deploy many: images are tagged with the commit SHA and built once, and dev and prod deploy that same tag, so prod runs exactly what dev tested. helm upgrade with rollback-on-failure and wait makes a deploy all or nothing, and a smoke test through the public load balancer proves the whole path, not just that pods started.",
+    "how": [
+     "Read .github/workflows/deploy.yml: id-token write only on jobs that log in, every action pinned to a commit SHA, the build job using the build identity to push to ACR, and the dev job running in the dev environment.",
+     "Read scripts/deploy.sh and the chart values, then push to main and watch the run."
+    ],
+    "files": [
+     ".github/workflows/deploy.yml",
+     ".github/workflows/ci.yml",
+     "scripts/deploy.sh",
+     "scripts/smoke-test.sh",
+     "chart/linkly/values.yaml",
+     "chart/values-dev.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "git add . && git commit -m \"GitHub Actions to AKS\" && git push",
+      "gh run watch"
+     ]
+    },
+    "check": "ACR holds linkly-api and linkly-web with a 12-character SHA tag, the dev job summary shows a URL, and Linkly works there."
+   },
+   {
+    "h": "Promote to prod and prove the guardrails",
+    "why": "The approval is the change-control step auditors and interviewers care about, and it only means something if it cannot be bypassed. You prove three things: prod waits for a human, a pull request cannot get Azure credentials at all, and a broken release rolls itself back.",
+    "how": [
+     "Approve the waiting prod job; it deploys the same tag. Open a pull request: ci.yml tests and lints without any Azure login, and adding azure/login there fails with AADSTS700213 because the pull_request subject matches no federated credential.",
+     "Break readiness in values-dev.yaml with a wrong DATABASE_URL in api.extraEnv and push: after the timeout the dev deploy rolls back and prod is never offered. Revert it."
+    ],
+    "files": [
+     "chart/values-prod.yaml",
+     "chart/linkly/templates/api-deployment.yaml"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "helm history linkly -n linkly-prod",
+      "helm history linkly -n linkly-dev"
+     ]
+    },
+    "check": "prod shows the approved revision, the PR run has no Azure login, and the broken dev deploy ends with a rollback revision while the old version keeps serving."
+   },
+   {
+    "h": "Tear down",
+    "why": "AKS nodes, the load balancer and public IPs bill by the hour whether used or not. Uninstalling the Helm releases first lets Kubernetes remove the Azure load balancer rules and IPs cleanly before Terraform deletes the cluster.",
+    "how": [
+     "teardown.sh uninstalls both releases, deletes the namespaces and runs terraform destroy. Add --github to also delete the environments and variables."
+    ],
+    "files": [
+     "scripts/teardown.sh"
+    ],
+    "code": {
+     "lang": "bash",
+     "src": [
+      "scripts/teardown.sh --github",
+      "az group list --query \"[?contains(name,'linkly')]\" -o table"
+     ]
+    },
+    "check": "No resource group containing linkly is left, including the MC_ node resource group."
+   }
+  ]
  }
 };
