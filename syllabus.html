@@ -41,27 +41,40 @@ a{color:inherit}
 <script src="devops/m9.js"></script>
 <script src="devops/m10.js"></script>
 <script src="devops/m11.js"></script>
+<script src="devops/m12.js"></script>
+<script src="devops/extra-lessons.js"></script>
 <script src="devops/problems.js"></script>
 <script src="devops/problems-m7.js"></script>
 <script src="devops/problems-m8.js"></script>
 <script src="devops/problems-m9.js"></script>
 <script src="devops/problems-m10.js"></script>
 <script src="devops/problems-m11.js"></script>
+<script src="devops/problems-m12.js"></script>
+<script src="devops/problems-extra.js"></script>
 <script src="devops/k8s-interview.js"></script>
+<script src="devops/iq-a.js"></script>
+<script src="devops/iq-b.js"></script>
 <script src="devops/projects.js"></script>
+<script src="devops/projects-mini-a.js"></script>
+<script src="devops/projects-mini-b.js"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(window.DEVOPS_EXTRA||[]).forEach(x=>{const m=(window.DEVOPS||[]).find(y=>y.id===x.module);if(!m)return;const have=new Set(m.lessons.map(l=>l.id)),add=(x.lessons||[]).filter(l=>!have.has(l.id));let k=x.after?m.lessons.findIndex(l=>l.id===x.after):-1;if(k<0)k=m.lessons.length-1;m.lessons.splice(k+1,0,...add)});
 const M=(window.DEVOPS||[]).slice().sort((a,b)=>a.order-b.order);
 const L=M.flatMap(m=>m.lessons),P=window.DEVOPS_PROBLEMS||[],PJ=window.DEVOPS_PROJECTS||[],K=window.DEVOPS_K8S_QA||[];
+const CAP=PJ.filter(p=>p.kind!=='mini'),MINI=PJ.filter(p=>p.kind==='mini');
+const BANKS=[{title:'Kubernetes',items:K},...(window.DEVOPS_IQ||[])].filter(b=>b.items&&b.items.length),IQN=BANKS.reduce((a,b)=>a+b.items.length,0);
 const hrs=Math.round(L.reduce((a,l)=>a+(l.mins||0),0)/60);
 document.getElementById('out').innerHTML=`
 <h1>DevOps track syllabus</h1>
 <p class="lede">Prep Atlas · a free course from Linux to Kubernetes, platform engineering, Azure, OpenShift and AI for DevOps. Every lesson has an explanation, commands, a cheat sheet, a hands-on lab, interview questions, a quiz and videos to watch afterwards. Online at https://iyanu27.github.io/prep-atlas/devops.html</p>
-<div class="figs"><div><b>${M.length}</b><span>modules</span></div><div><b>${L.length}</b><span>lessons</span></div><div><b>${hrs}h</b><span>of study</span></div><div><b>${P.length}</b><span>practice problems</span></div><div><b>${K.length}</b><span>Kubernetes interview Qs</span></div><div><b>${PJ.length}</b><span>capstone projects</span></div></div>
+<div class="figs"><div><b>${M.length}</b><span>modules</span></div><div><b>${L.length}</b><span>lessons</span></div><div><b>${hrs}h</b><span>of study</span></div><div><b>${P.length}</b><span>practice problems</span></div><div><b>${IQN}</b><span>interview questions</span></div><div><b>${PJ.length}</b><span>projects</span></div></div>
 ${M.map((m,i)=>`<section class="mod"><h2>Module ${i+1} · ${esc(m.title)}</h2><p class="blurb">${esc(m.blurb)}</p>
 ${m.lessons.map(l=>`<div class="les"><h3>${esc(l.title)} <span class="meta">· ${l.mins} min</span></h3><p>${esc(l.summary)}</p><ul>${l.sections.map(s=>`<li>${esc(s.h)}</li>`).join('')}</ul><p class="meta">Lab: ${esc(l.lab.goal)}</p></div>`).join('')}</section>`).join('')}
 <section class="mod"><h2>Capstone projects</h2><p class="blurb">Five portfolio projects with step-by-step guides and reference code at https://github.com/iyanu27/devops-capstones</p>
-<table class="tbl">${PJ.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.title)}</b><br><span class="meta">${esc(p.pitch)}</span></td></tr>`).join('')}</table></section>
+<table class="tbl">${CAP.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.title)}</b><br><span class="meta">${esc(p.pitch)}</span></td></tr>`).join('')}</table></section>
+${MINI.length?`<section class="mod"><h2>Mini-projects</h2><p class="blurb">One-weekend projects that each prove one skill, with guides and code in the same repo.</p><table class="tbl">${MINI.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.title)}</b><br><span class="meta">${esc(p.pitch)}</span></td></tr>`).join('')}</table></section>`:''}
+<section class="mod"><h2>Interview question banks</h2><p class="blurb">${IQN} questions with model answers and follow-ups: ${BANKS.map(b=>esc(b.title)+' ('+b.items.length+')').join(', ')}.</p></section>
 <section class="mod"><h2>Practice problems</h2><p class="blurb">${P.length} interview-style problems: ${P.filter(p=>p.type==='design').length} design, ${P.filter(p=>p.type==='troubleshoot').length} troubleshooting and ${P.filter(p=>p.type==='implement').length} implementation, each with hints and a full solution.</p></section>
 <p class="foot">Free to use and share. Generated from the course content on ${new Date().toISOString().slice(0,10)}.</p>`;
 document.title='Prep Atlas DevOps syllabus';
